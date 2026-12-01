@@ -31,7 +31,8 @@ function doGet(e) {
     const last = sh.getLastRow();
     if (last >= 2) {
       const data = sh.getRange(2, 1, last - 1, JSON_COL).getValues();
-      const since = new Date(Date.now() - DAYS_BACK * 864e5);
+      const all = e && e.parameter && e.parameter.days === 'all';   // бардык убакыттын статистикасы үчүн
+      const since = all ? new Date(2000, 0, 1) : new Date(Date.now() - DAYS_BACK * 864e5);
       for (const r of data) {
         const name = String(r[1] || '').trim();
         const d = r[3];

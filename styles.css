@@ -406,3 +406,18 @@ select.field{appearance:none;-webkit-appearance:none;color:var(--fg)}
 .hgrid button.out{grid-column:1/-1;border:2px dashed var(--line);background:transparent}
 .lg-chips button.out{border:2px dashed var(--line);background:transparent;box-shadow:none}
 .lg-chips button.out.on{background:var(--accent);border-color:var(--accent)}
+
+/* ---- статистика: жума / бардык убакыт ---- */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:16px;padding:4px;box-shadow:var(--shadow);gap:4px}
+.seg button{padding:11px 6px;border-radius:12px;font-weight:700;font-size:14.5px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+.kpis.k3 .kpi b{font-size:22px}
+.kpis.k3 .kpi .sm{font-size:11.5px}
+.tots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot{background:var(--card2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tot span{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tot b{font-size:20px;font-weight:800;line-height:1.1}
+.tot small{font-size:11.5px;color:var(--muted)}
+.kpis.k3 .kpi{padding:12px}
+.kpis.k3 .kpi span.sm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -168,7 +168,7 @@ async function flush(){
 async function refresh(){
   if(!API)return;
   try{
-    const r=await fetch(API+(API.includes("?")?"&":"?")+"t="+Date.now()).then(r=>r.json());
+    const r=await fetch(API+(API.includes("?")?"&":"?")+"days=all&t="+Date.now()).then(r=>r.json());
     if(!r||!r.ok)throw new Error(r&&r.error);
     lastUsers=r.users||[];applyRows(r.rows);localSave();setStatus("жалпы ✓");render();
   }catch(e){setStatus("байланыш жок ⚠")}
@@ -423,7 +423,9 @@ function openNote(prayerId,k){
 }
 
 /* ---------- Статистика / Рейтинг ---------- */
+function statsSeg(){return `<div class="seg"><button data-act="smode" data-m="week" class="${statsMode==="week"?"on":""}">Ушул жума</button><button data-act="smode" data-m="all" class="${statsMode==="all"?"on":""}">Бардык убакыт</button></div>`}
 function viewStats(){
+  if(statsMode==="all")return statsSeg()+viewStatsAll();
   const ws=curWs();
   const weeks=[];for(let i=7;i>=0;i--){const w=addDays(ws,-7*i);weeks.push({w,p:weekPct(me,w)})}
   const now=weeks[7].p,d=now-weeks[6].p;
@@ -447,7 +449,7 @@ function viewStats(){
   const per=rows.map(r=>{const p=Math.round(r.a/r.g*100);
     const tr=r.a>r.b?`<span class="up">↑${r.a-r.b}</span>`:r.a<r.b?`<span class="down">↓${r.b-r.a}</span>`:`<span class="eq">=</span>`;
     return `<div class="li"><div><div>${esc(r.n)} <span class="muted sm">${r.a}/${r.g}</span></div><div class="bar"><div style="width:${Math.min(100,p)}%;background:var(--${p>=100?"ok":"prog"})"></div></div></div><span class="chip ${cls(p)}">${p}%</span><span class="tr">${tr}</span></div>`}).join("");
-  return `<div class="sec"><h2>Статистика</h2><span class="muted sm">${fmt(ws)} – ${fmt(addDays(ws,6))}</span></div>
+  return `${statsSeg()}<div class="sec"><h2>Статистика</h2><span class="muted sm">${fmt(ws)} – ${fmt(addDays(ws,6))}</span></div>
     <button class="btn pri wide" data-act="report" style="padding:15px">📋 Менин отчётумду көчүрүү</button>
     <div class="kpis"><div class="kpi"><span class="muted sm">Ушул жума</span><b>${now}%</b></div>
       <div class="kpi"><span class="muted sm">Өткөн жумага</span><b>${d>0?`<span class="up">↑ ${d}</span>`:d<0?`<span class="down">↓ ${-d}</span>`:`<span class="eq">0</span>`}</b></div></div>
@@ -455,6 +457,77 @@ function viewStats(){
     <div class="panel"><h3>Ушул жуманын күндөрү</h3><svg class="chart" viewBox="0 0 340 150" role="img" aria-label="Күн сайын белгиленген иштер">${b}</svg></div>
     <div class="panel"><h3>Ар бир иш · прогресс / регресс</h3><div>${per}</div></div>
     <button class="btn pri wide" data-act="report" style="padding:15px">📋 Менин отчётумду көчүрүү</button>`;
+}
+/* ---------- бардык убакыттын статистикасы ---------- */
+let statsMode=ls.get("mt_smode")==="all"?"all":"week";
+const nf=n=>Math.round(n).toLocaleString("ru-RU");
+function allWeeks(){
+  // жалпы тарыхтын башы: кеминде 2 адам белги койгон биринчи жума (ката жазылган жалгыз даталар эсептелбейт)
+  const today=iso(new Date()),wk=new Map();
+  for(const k in entries){const e=entries[k];if(!e.date||e.date>today||!Object.values(e.values||{}).some(x=>+x>0))continue;
+    const w=iso(weekStartOf(fromIso(e.date)));if(!wk.has(w))wk.set(w,new Set());wk.get(w).add(e.person)}
+  const ks=[...wk.keys()].sort();if(!ks.length)return[];
+  const start=ks.find(w=>wk.get(w).size>=2)||ks[0];
+  const out=[];let w=fromIso(start);const end=weekStartOf(new Date());
+  while(w<=end){out.push(new Date(w));w=addDays(w,7)}return out;
+}
+function sumsFor(pid,from){const t={},f0=from?iso(from):"",today=iso(new Date());for(const k in entries){const e=entries[k];if(pid&&e.person!==pid)continue;if(e.date<f0||e.date>today)continue;for(const f in e.values)t[f]=(t[f]||0)+(+e.values[f]||0)}return t}
+function personAll(pid,weeks){
+  const allP=weeks.map(w=>weekPct(pid,w)),allA=weeks.map(w=>activeIn(pid,w));
+  const i0=allA.indexOf(true);
+  // ушул (бүтө элек) жума орточого кирбейт; жаңы адамда бүткөн жума жок болсо — ушул жума
+  const done=weeks.length-1;
+  const cut=i0>=0&&i0<done?done:weeks.length;
+  const pcts=i0<0?[]:allP.slice(i0,cut),act=i0<0?[]:allA.slice(i0,cut);
+  const n=pcts.length||1;
+  return{allP,allA,pcts,act,span:pcts.length,avg:Math.round(pcts.reduce((a,b)=>a+b,0)/n),best:Math.max(0,...pcts),full:pcts.filter(p=>p>=100).length,activeN:act.filter(Boolean).length};
+}
+function longestStreak(pid){
+  const ds=new Set();for(const k in entries){const e=entries[k];if(e.person===pid&&Object.values(e.values||{}).some(x=>+x>0))ds.add(e.date)}
+  let best=0;ds.forEach(d=>{if(ds.has(iso(addDays(fromIso(d),-1))))return;let n=0,x=fromIso(d);while(ds.has(iso(x))){n++;x=addDays(x,1)}best=Math.max(best,n)});return best;
+}
+function viewStatsAll(){
+  const weeks=allWeeks();
+  if(!weeks.length)return '<div class="empty">Азырынча маалымат жок.</div>';
+  const from=weeks[0],nW=weeks.length;
+  const zk=[["z_istg","Истигфар","жолу"],["z_slv","Салават","жолу"],["z_tsb","Тасбихат","жолу"]];
+  const totRow=(t,it)=>`<div class="tot"><span>${esc(it[1])}</span><b>${nf(t[it[0]]||0)}</b><small>${esc(it[2]||"")}</small></div>`;
+  const items=ITEMS.map(it=>[it.k,it.n,it.u]);
+  /* --- жеке --- */
+  let mine="";
+  if(me){
+    const a=personAll(me,weeks),t=sumsFor(me,from);
+    const L=38,R=332,T=12,B=118,bw=(R-L)/nW,y=p=>B-(p/100)*(B-T);
+    let svg="";[0,50,100].forEach(g=>{svg+=`<line x1="${L}" x2="${R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L-5}" y="${y(g)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${g}%</text>`});
+    a.allP.forEach((p,i)=>{const x=L+i*bw+bw*.15,w=Math.max(2,bw*.7);
+      svg+=`<rect x="${x.toFixed(1)}" y="${y(p).toFixed(1)}" width="${w.toFixed(1)}" height="${(B-y(p)).toFixed(1)}" rx="${Math.min(4,w/2)}" fill="${p>=100?"var(--ok)":a.allA[i]?"var(--prog)":"var(--line)"}"/>`;
+      if(nW<=12||i===0||i===nW-1||i%Math.ceil(nW/6)===0)svg+=`<text x="${(x+w/2).toFixed(1)}" y="${B+15}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${fmt(weeks[i])}</text>`});
+    mine=`<div class="sec"><h2>Менин жыйынтыгым</h2><span class="muted sm">${fmt(from)} – бүгүн</span></div>
+      <div class="kpis k3"><div class="kpi"><span class="muted sm">Орточо</span><b>${a.avg}%</b></div>
+        <div class="kpi"><span class="muted sm">Эң жакшы</span><b>${a.best}%</b></div>
+        <div class="kpi"><span class="muted sm">100% жума</span><b>${a.full}</b></div>
+        <div class="kpi"><span class="muted sm">Катышты</span><b>${a.activeN}<small class="muted"> / ${a.span}</small></b></div>
+        <div class="kpi"><span class="muted sm">Серия</span><b>🔥 ${streak(me)}</b></div>
+        <div class="kpi"><span class="muted sm">Эң узун</span><b>${longestStreak(me)} күн</b></div></div>
+      <div class="panel"><h3>Бардык жумалар</h3><svg class="chart" viewBox="0 0 340 140" role="img" aria-label="Ар бир жуманын пайызы">${svg}</svg></div>
+      <div class="panel"><h3>Жалпы канча жасадым</h3><div class="tots">${items.map(it=>totRow(t,it)).join("")}${zk.map(z=>totRow(t,z)).join("")}</div></div>`;
+  }
+  /* --- топ --- */
+  const ppl=people.filter(p=>weeks.some(w=>activeIn(p.id,w)));
+  const rows=ppl.map(p=>({p,...personAll(p.id,weeks)})).sort((x,y)=>y.avg-x.avg||y.full-x.full||x.p.name.localeCompare(y.p.name,"ky"));
+  const MED=["🥇","🥈","🥉"];
+  const rank=rows.map((x,i)=>`<div class="rk rk4${x.p.id===me?" me":""}${i<3&&x.avg>0?" top":""}"><span class="pl">${i<3&&x.avg>0?MED[i]:i+1}</span><div><b>${esc(x.p.name)}</b> <span class="hs">${esc(x.p.house===OUT?"үйдө жашабайт":x.p.house||"")}</span><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--accent)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.activeN}/${x.span} жума</span></div>`).join("");
+  const hm=new Map();rows.forEach(x=>{const h=x.p.house||"—";const o=hm.get(h)||{s:0,n:0};o.s+=x.avg;o.n++;hm.set(h,o)});
+  const hs=[...hm.entries()].map(([h,o])=>({h,avg:Math.round(o.s/o.n),n:o.n})).sort((a,b)=>b.avg-a.avg);
+  const houses=hs.map((x,i)=>`<div class="rk rk4"><span class="pl">${i<3?MED[i]:i+1}</span><div><b>${esc(x.h===OUT?"🚶 Сырттан":x.h)}</b><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--prog)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.n} адам</span></div>`).join("");
+  const g=sumsFor(null,from);
+  return `${mine}
+    <div class="sec"><h2>Бардыгы бирге</h2><span class="muted sm">${ppl.length} адам · ${nW} жума</span></div>
+    <div class="panel"><div class="tots">${items.map(it=>totRow(g,it)).join("")}${zk.map(z=>totRow(g,z)).join("")}</div></div>
+    <div class="sec"><h2>Бардык убакыттын рейтинги</h2></div>
+    <div class="panel">${rank||'<div class="empty">Азырынча эч ким жок</div>'}</div>
+    <div class="panel"><h3>Үйлөр · бардык убакыт</h3>${houses}</div>
+    <p class="muted sm" style="margin:0 4px;text-align:center">% — ар бир адамдын биринчи жумасынан бери бүткөн жумаларынын орточосу (катышпаган жума — 0%, ушул жума бүткөндө кошулат). Ошентип туруктуу аткарган адам жогору турат. «5/6 жума» — 6 жуманын 5инде катышкан.</p>`;
 }
 function activeIn(pid,ws){for(let i=0;i<7;i++)if(dayHas(pid,iso(addDays(ws,i))))return true;return false}
 function weekPeople(ws){return people.filter(p=>activeIn(p.id,ws)||p.id===me)}
@@ -671,6 +744,7 @@ document.addEventListener("click",e=>{
   const info=t.closest("#tx .info");if(info){e.preventDefault();openNote(routeArg||defaultPrayer(),+info.dataset.note);return}
   const a=t.closest("[data-act]");if(!a||a.closest("#scrim")&&a.dataset.act==="close")return;
   const act=a.dataset.act;
+  if(act==="smode"){statsMode=a.dataset.m==="all"?"all":"week";ls.set("mt_smode",statsMode);render();return}
   if(act==="zadd")openZikrAdd();
   else if(act==="backpeople")openPeople();
   else if(act==="csv")csvDownload();
