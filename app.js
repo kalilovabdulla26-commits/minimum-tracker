@@ -512,41 +512,30 @@ function viewStatsAll(){
       <div class="panel"><h3>Бардык жумалар</h3><svg class="chart" viewBox="0 0 340 140" role="img" aria-label="Ар бир жуманын пайызы">${svg}</svg></div>
       <div class="panel"><h3>Жалпы канча жасадым</h3><div class="tots">${items.map(it=>totRow(t,it)).join("")}${zk.map(z=>totRow(t,z)).join("")}</div></div>`;
   }
-  /* --- топ --- */
   const ppl=people.filter(p=>weeks.some(w=>activeIn(p.id,w)));
-  const rows=ppl.map(p=>({p,...personAll(p.id,weeks)})).sort((x,y)=>y.avg-x.avg||y.full-x.full||x.p.name.localeCompare(y.p.name,"ky"));
-  const MED=["🥇","🥈","🥉"];
-  const rank=rows.map((x,i)=>`<div class="rk rk4${x.p.id===me?" me":""}${i<3&&x.avg>0?" top":""}"><span class="pl">${i<3&&x.avg>0?MED[i]:i+1}</span><div><b>${esc(x.p.name)}</b> <span class="hs">${esc(x.p.house===OUT?"үйдө жашабайт":x.p.house||"")}</span><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--accent)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.activeN}/${x.span} жума</span></div>`).join("");
-  const hm=new Map();rows.forEach(x=>{const h=x.p.house||"—";const o=hm.get(h)||{s:0,n:0};o.s+=x.avg;o.n++;hm.set(h,o)});
-  const hs=[...hm.entries()].map(([h,o])=>({h,avg:Math.round(o.s/o.n),n:o.n})).sort((a,b)=>b.avg-a.avg);
-  const houses=hs.map((x,i)=>`<div class="rk rk4"><span class="pl">${i<3?MED[i]:i+1}</span><div><b>${esc(x.h===OUT?"🚶 Сырттан":x.h)}</b><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--prog)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.n} адам</span></div>`).join("");
   const g=sumsFor(null,from);
   return `${mine}
     <div class="sec"><h2>Бардыгы бирге</h2><span class="muted sm">${ppl.length} адам · ${nW} жума</span></div>
     <div class="panel"><div class="tots">${items.map(it=>totRow(g,it)).join("")}${zk.map(z=>totRow(g,z)).join("")}</div></div>
-    <div class="sec"><h2>Бардык убакыттын рейтинги</h2></div>
-    <div class="panel">${rank||'<div class="empty">Азырынча эч ким жок</div>'}</div>
-    <div class="panel"><h3>Үйлөр · бардык убакыт</h3>${houses}</div>
-    <p class="muted sm" style="margin:0 4px;text-align:center">% — ар бир адамдын биринчи жумасынан бери бүткөн жумаларынын орточосу (катышпаган жума — 0%, ушул жума бүткөндө кошулат). Ошентип туруктуу аткарган адам жогору турат. «5/6 жума» — 6 жуманын 5инде катышкан.</p>`;
+    <a class="btn pri wide" href="#rank" style="padding:15px;text-align:center">🏆 Жалпы рейтинг</a>`;
 }
 function activeIn(pid,ws){for(let i=0;i<7;i++)if(dayHas(pid,iso(addDays(ws,i))))return true;return false}
 function weekPeople(ws){return people.filter(p=>activeIn(p.id,ws)||p.id===me)}
 function viewRank(){
-  const ws=curWs(),pws=addDays(ws,-7);
-  const rows=weekPeople(ws).map(p=>({p,pct:weekPct(p.id,ws),prev:weekPct(p.id,pws),had:activeIn(p.id,pws)}))
-    .sort((a,b)=>b.pct-a.pct||a.p.name.localeCompare(b.p.name,"ky"));
+  const weeks=allWeeks();
+  if(!weeks.length)return `<div class="sec"><h2>Рейтинг</h2></div><div class="panel"><div class="empty">Азырынча эч ким белги кое элек.</div></div>`;
+  const ppl=people.filter(p=>weeks.some(w=>activeIn(p.id,w)));
+  const rows=ppl.map(p=>({p,...personAll(p.id,weeks)})).sort((x,y)=>y.avg-x.avg||y.full-x.full||y.activeN-x.activeN||x.p.name.localeCompare(y.p.name,"ky"));
   const MED=["🥇","🥈","🥉"];
-  const body=rows.length?rows.map((x,i)=>{const d=x.pct-x.prev;
-    return `<div class="rk rk4${x.p.id===me?" me":""}${i<3&&x.pct>0?" top":""}"><span class="pl">${i<3&&x.pct>0?MED[i]:i+1}</span><div><b>${esc(x.p.name)}</b> <span class="hs">${esc(x.p.house===OUT?"үйдө жашабайт":x.p.house||"")}</span><div class="bar" style="margin-top:6px"><div style="width:${x.pct}%;background:var(--accent)"></div></div></div><span class="chip ${cls(x.pct)}">${x.pct}%</span><span class="dl ${!x.had?"eq":d>0?"up":d<0?"down":"eq"}">${!x.had?"жаңы":d>0?"▲ "+d:d<0?"▼ "+(-d):"="}</span></div>`}).join(""):'<div class="empty">Бул жумада азырынча эч ким белги кое элек.</div>';
-  const hm=new Map();rows.filter(x=>activeIn(x.p.id,ws)).forEach(x=>{const h=x.p.house||"—";const o=hm.get(h)||{s:0,n:0};o.s+=x.pct;o.n++;hm.set(h,o)});
+  const body=rows.map((x,i)=>`<div class="rk rk4${x.p.id===me?" me":""}${i<3&&x.avg>0?" top":""}"><span class="pl">${i<3&&x.avg>0?MED[i]:i+1}</span><div><b>${esc(x.p.name)}</b> <span class="hs">${esc(x.p.house===OUT?"үйдө жашабайт":x.p.house||"")}</span><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--accent)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.activeN}/${x.span} жума</span></div>`).join("");
+  const hm=new Map();rows.forEach(x=>{const h=x.p.house||"—";const o=hm.get(h)||{s:0,n:0};o.s+=x.avg;o.n++;hm.set(h,o)});
   const hs=[...hm.entries()].map(([h,o])=>({h,avg:Math.round(o.s/o.n),n:o.n})).sort((a,b)=>b.avg-a.avg);
-  const houses=hs.length?`<div class="panel"><h3>Үйлөр</h3>${hs.map((x,i)=>`<div class="rk rk4"><span class="pl">${i+1}</span><div><b>${esc(x.h===OUT?"🚶 Сырттан (үйдө жашабагандар)":x.h)}</b><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--prog)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.n} адам</span></div>`).join("")}</div>`:"";
-  return `<div class="sec"><h2>Рейтинг</h2><span class="muted sm">${fmt(ws)} – ${fmt(addDays(ws,6))}</span></div>
-    <div class="weekbar"><button class="btn" data-w="-1" aria-label="Мурунку жума">‹</button><b>${fmt(ws)} – ${fmt(addDays(ws,6))}</b><button class="btn" data-w="1" aria-label="Кийинки жума">›</button></div>
+  const houses=hs.map((x,i)=>`<div class="rk rk4"><span class="pl">${i<3?MED[i]:i+1}</span><div><b>${esc(x.h===OUT?"🚶 Сырттан (үйдө жашабагандар)":x.h)}</b><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--prog)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.n} адам</span></div>`).join("");
+  return `<div class="sec"><h2>Рейтинг</h2><span class="muted sm">${rows.length} адам</span></div>
     <div class="panel">${body}</div>
-    ${houses}
+    <div class="panel"><h3>Үйлөр</h3>${houses}</div>
     <a class="btn pri wide" href="#table" style="padding:15px;text-align:center">📊 Жалпы таблица (кагаздагыдай)</a>
-    <p class="muted sm" style="margin:0 4px;text-align:center">% — 12 иш боюнча орточо (МЗК кирбейт) · ▲▼ — өткөн жумага салыштырганда</p>
+    <p class="muted sm" style="margin:0 4px;text-align:center">% — ар бир адамдын баштагандан бери бүткөн жумаларынын орточосу (12 иш, МЗК кирбейт; катышпаган жума — 0%). «4/5 жума» — 5 жуманын 4үндө катышкан.</p>
     ${!API?'<div class="note">Азыр маалымат ушул телефондо гана сакталат, ошондуктан рейтингде башкалар көрүнбөйт.</div>':""}`;
 }
 
