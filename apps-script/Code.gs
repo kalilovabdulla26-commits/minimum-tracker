@@ -81,7 +81,9 @@ function save_(body) {
   for (const it of (Array.isArray(body.items) ? body.items : [])) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(it.date || '')) continue;
     const key = id + '_' + it.date;           // ар ким өзүнүн гана сабын өзгөртө алат
-    const vals = it.values || {};
+    const vals = Object.assign({}, it.values || {});
+    if (Number(vals.mzk) > 0) { vals.z_tsb = (Number(vals.z_tsb) || 0) + Number(vals.mzk); } // МЗК = Тасбихат
+    delete vals.mzk;
     const nums = FIELDS.map(f => { const x = Number(vals[f]) || 0; return x > 0 ? x : ''; });
     const row = [new Date(), name, house, Utilities.parseDate(it.date, tz, 'yyyy-MM-dd')].concat(nums, [key, JSON.stringify(vals)]);
     const r = findKeyRow_(sh, key);

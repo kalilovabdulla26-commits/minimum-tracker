@@ -9,7 +9,6 @@ const ITEMS=[
  {k:"thj",s:"ТХЖ",n:"Тахажжуд",min:2,u:"жолу"},
  {k:"orz",s:"ОРЗ",n:"Орозо",min:1,u:"күн",step:1},
  {k:"kino",s:"КИНО",n:"Уаз",min:30,u:"мүн"},
- {k:"mzk",s:"МЗК",n:"МЗК",min:21,u:""},
  {k:"avb",s:"АВБН",n:"Авабин намазы",min:3,u:"жолу"},
  {k:"kn",s:"КН",n:"Каза намаз",min:1,u:"күндүк",hint:"Бир күндүк намаз толук окулса — 1"},
  {k:"adb",s:"АДБ",n:"Адабият",min:30,u:"бет"},
@@ -47,7 +46,7 @@ const meObj=()=>people.find(p=>p.id===me);
 const zikrsOf=()=>{const z=meObj()?.zikrs||DEF_Z;return z.map(q=>q.id==="tsb"?DEF_Z[2]:q)};
 const valsOn=(pid,ds)=>entries[pid+"_"+ds]?.values||{};
 function weekSums(pid,ws){const t={};for(let i=0;i<7;i++){const v=valsOn(pid,iso(addDays(ws,i)));for(const k in v)t[k]=(t[k]||0)+(+v[k]||0)}return t}
-const PCT_ITEMS=ITEMS.filter(it=>it.k!=="mzk"); // таблицадагыдай: % — 12 иш (МЗК кирбейт)
+const PCT_ITEMS=ITEMS; // 12 иш (МЗК Тасбихатка бириктирилди)
 function weekPct(pid,ws){const t=weekSums(pid,ws);return Math.round(PCT_ITEMS.reduce((a,it)=>a+Math.min(1,(t[it.k]||0)/it.min),0)/PCT_ITEMS.length*100)}
 const cls=p=>p>=100?"g":p>=50?"y":"r";
 const curWs=()=>weekStartOf(fromIso(selDate));
@@ -109,9 +108,13 @@ function applyRows(rows){
     add(pid);
     if(r.k&&raw===pid){srv[r.k]=r.j||{};return}
     const b=base[id]||(base[id]={});
-    FIELDS.forEach((f,i)=>{const x=+(r.v||[])[i]||0;if(x)b[f]=(b[f]||0)+x});
+    FIELDS.forEach((f,i)=>{const x=+(r.v||[])[i]||0;if(x){const g=f==="mzk"?"z_tsb":f;b[g]=(b[g]||0)+x}}); // МЗК = Тасбихат
   });
   for(const k in srv)if(!pending[k]&&!timers[k])own[k]=srv[k];
+  // МЗК = Тасбихат: эски белгилерди Тасбихатка көчүрүү (өзүмдүкүн таблицада да оңдойт)
+  for(const k in own){const o=own[k];if(o&&+o.mzk>0){own[k]={...o,z_tsb:(+o.z_tsb||0)+(+o.mzk)};delete own[k].mzk;
+    if(typeof auth!=="undefined"&&auth&&splitId(k)[0]===auth.id)pending[k]=1}
+    else if(o&&"mzk" in o){own[k]={...o};delete own[k].mzk}}
   for(const k of Object.keys(own))if(ALIAS[splitId(k)[0]]){delete own[k];delete pending[k]}
   lastUsers.forEach(u=>add(canon(u.id)));
   ROSTER.forEach(([n,h])=>add(canon(pidOf(n,h))));
@@ -535,7 +538,7 @@ function viewRank(){
     <div class="panel">${body}</div>
     <div class="panel"><h3>Үйлөр</h3>${houses}</div>
     <a class="btn pri wide" href="#table" style="padding:15px;text-align:center">📊 Жалпы таблица (кагаздагыдай)</a>
-    <p class="muted sm" style="margin:0 4px;text-align:center">% — ар бир адамдын баштагандан бери бүткөн жумаларынын орточосу (12 иш, МЗК кирбейт; катышпаган жума — 0%). «4/5 жума» — 5 жуманын 4үндө катышкан.</p>
+    <p class="muted sm" style="margin:0 4px;text-align:center">% — ар бир адамдын баштагандан бери бүткөн жумаларынын орточосу (12 иш; катышпаган жума — 0%). «4/5 жума» — 5 жуманын 4үндө катышкан.</p>
     ${!API?'<div class="note">Азыр маалымат ушул телефондо гана сакталат, ошондуктан рейтингде башкалар көрүнбөйт.</div>':""}`;
 }
 
