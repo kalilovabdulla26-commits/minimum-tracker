@@ -19,5 +19,10 @@
       ]
     }
   ],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "{group.js,config.js}"
+    }
+  }
 }

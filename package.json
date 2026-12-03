@@ -1,0 +1,5 @@
+{
+  "name": "minimum-tracker",
+  "private": true,
+  "engines": { "node": ">=18" }
+}
