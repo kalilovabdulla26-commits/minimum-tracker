@@ -75,17 +75,7 @@ function setTheme(t){document.documentElement.dataset.theme=t;ls.set("mt_theme",
    бир сабы бар (own), ал Apps Script аркылуу жаңыланат. */
 const API=String(window.SHEET_API||"").trim();
 const FIELDS=["kk","jvsh","rus","prt","thj","orz","kino","mzk","avb","kn","adb","jto","sbk","z_istg","z_slv","z_tsb"];
-const OUT="Сырттан"; // үйдө жашабагандар
-const HOUSES=["ХБК","Анар","Айтиев","Мэрия","Таатан","Салкын тор 1","Салкын тор 2","Исанов 47"];
-// Таблицада азырынча жообу жок болсо да тизмеде көрүнсүн (аты, үйү)
-const ROSTER=[["Нуржигит","Салкын тор 2"]];
-// Бир эле адамдын ар башка жазылган аттары → бир ат (сол жак — ката жазылганы)
-const ALIAS={
-  "Асылбеу|Анар":"Асылбек|Анар",
-  "Зиядинов Усог|Мэрия":"Зиядинов Усон|Мэрия",
-  "Кошмурат|ХБК":"Кошмурат Турдубеков|ХБК",
-};
-const canon=id=>ALIAS[id]||id;
+// OUT, HOUSES, ROSTER, ALIAS, canon — group.js файлында (отчёт менен жалпы)
 const houseOrder=hs=>[...hs.filter(h=>h!==OUT),OUT];
 const houseBtn=h=>h===OUT?"🚶 Үйдө жашабайм":h;
 const proper=s=>String(s||"").trim().replace(/\s+/g," ").toLocaleLowerCase("ru").replace(/(^|[^a-zа-яёөүң])([a-zа-яёөүң])/gi,(m,a,b)=>a+b.toLocaleUpperCase("ru"));
@@ -537,7 +527,8 @@ function viewRank(){
   return `<div class="sec"><h2>Рейтинг</h2><span class="muted sm">${rows.length} адам</span></div>
     <div class="panel">${body}</div>
     <div class="panel"><h3>Үйлөр</h3>${houses}</div>
-    <a class="btn pri wide" href="#table" style="padding:15px;text-align:center">📊 Жалпы таблица (кагаздагыдай)</a>
+    <a class="btn pri wide" href="/report" style="padding:15px;text-align:center">📤 Отчётту жөнөтүү (шилтеме)</a>
+    <a class="btn wide" href="#table" style="padding:15px;text-align:center">📊 Жалпы таблица (кагаздагыдай)</a>
     <p class="muted sm" style="margin:0 4px;text-align:center">% — ар бир адамдын баштагандан бери бүткөн жумаларынын орточосу (12 иш; катышпаган жума — 0%). «4/5 жума» — 5 жуманын 4үндө катышкан.</p>
     ${!API?'<div class="note">Азыр маалымат ушул телефондо гана сакталат, ошондуктан рейтингде башкалар көрүнбөйт.</div>':""}`;
 }

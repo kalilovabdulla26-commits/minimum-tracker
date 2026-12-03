@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16245a" id="themeColor">
+<script>try{var t=localStorage.getItem("mt_theme")||(matchMedia("(prefers-color-scheme: light)").matches?"emerald":"night");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="night"}</script>
+<title>Минимум — жалпы отчёт</title>
+<meta name="description" content="Минимум: жалпы рейтинг, үйлөр жана бардык убакыттын статистикасы">
+<meta property="og:title" content="Минимум — жалпы отчёт">
+<meta property="og:description" content="Жалпы рейтинг, үйлөр жана бардыгы бирге канча жасадык">
+<meta property="og:image" content="/icon-512.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Golos+Text:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+body{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.rp{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:0 14px}
+.rp-hero{margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 26px) 20px 24px;border-radius:0 0 30px 30px;
+  background:linear-gradient(160deg,var(--hero1),var(--hero2));color:var(--hero-fg);text-align:center}
+.rp-hero svg{width:56px;height:56px;color:#f6e7b8}
+.rp-hero h1{margin:6px 0 2px;font-family:var(--display);font-weight:600;font-size:24px}
+.rp-hero p{margin:0;opacity:.85;font-size:14.5px}
+.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.rp-kpis div{background:rgba(255,255,255,.12);border-radius:16px;padding:10px 4px}
+.rp-kpis b{display:block;font-family:var(--display);font-size:20px;font-weight:600}
+.rp-kpis span{font-size:11.5px;opacity:.85}
+.rp-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rp-act .btn{padding:14px 8px;text-align:center}
+.rp-foot{text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+.rp-foot a{color:var(--accent);font-weight:700}
+.rp-load{padding:60px 20px;text-align:center;color:var(--muted)}
+.rp-wk .bar2{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:16px}
+.rp-wk .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.rp-wk .col i{display:block;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--prog)}
+.rp-wk .col.cur i{background:var(--line)}
+.rp-wk .col b{font-size:11px}
+.rp-wk .col small{font-size:10px;color:var(--muted);white-space:nowrap}
+.rp-note{font-size:12.5px;color:var(--muted);margin:0 4px;text-align:center}
+</style>
+</head>
+<body>
+<main class="rp" id="rp"><div class="rp-load">Жүктөлүүдө…</div></main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="config.js"></script>
+<script src="group.js"></script>
+<script src="report.js"></script>
+</body>
+</html>
