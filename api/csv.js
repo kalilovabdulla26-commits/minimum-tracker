@@ -27,7 +27,7 @@ const todayD = () => fromIso(iso(new Date(Date.now() + TZ_OFF)));
 const proper = s => String(s || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("ru").replace(/(^|[^a-zа-яёөүң])([a-zа-яёөүң])/gi, (m, a, b) => a + b.toLocaleUpperCase("ru"));
 const pidOf = (n, h) => proper(n) + "|" + String(h || "").trim();
 
-function compute(rows, users) {
+function compute(rows, users, uy, per) {
   const E = {}, P = new Map();
   const add = id => { if (!P.has(id)) { const [n, h] = id.split("|"); P.set(id, { id, name: n, house: h || "" }); } };
   const put = (pid, d, vals) => { const k = pid + "_" + d, e = E[k] || (E[k] = { person: pid, date: d, values: {} });
@@ -46,7 +46,7 @@ function compute(rows, users) {
   const ks = [...wk.keys()].sort(); if (!ks.length) return null;
   const start = ks.find(w => wk.get(w).size >= 2) || ks[0];
   const weeks = []; for (let w = fromIso(start), end = weekStartOf(todayD()); w <= end; w = addDays(w, 7)) weeks.push(w);
-  const ppl = [...P.values()].filter(p => weeks.some(w => activeIn(p.id, w)));
+  const ppl = [...P.values()].filter(p => (!uy || String(p.house || "") === uy) && weeks.some(w => activeIn(p.id, w)));
   const rank = ppl.map(p => { const allP = weeks.map(w => weekPct(p.id, w)), allA = weeks.map(w => activeIn(p.id, w));
     const i0 = allA.indexOf(true), done = weeks.length - 1, cut = i0 >= 0 && i0 < done ? done : weeks.length;
     const pc = i0 < 0 ? [] : allP.slice(i0, cut), ac = i0 < 0 ? [] : allA.slice(i0, cut);
@@ -55,11 +55,18 @@ function compute(rows, users) {
     .sort((x, y) => y.avg - x.avg || y.full - x.full || y.activeN - x.activeN || x.p.name.localeCompare(y.p.name, "ky"));
   const hm = new Map(); rank.forEach(x => { const h = x.p.house || "—"; const o = hm.get(h) || { s: 0, n: 0 }; o.s += x.avg; o.n++; hm.set(h, o); });
   const houses = [...hm.entries()].map(([h, o]) => ({ h, avg: Math.round(o.s / o.n), n: o.n })).sort((a, b) => b.avg - a.avg);
-  const f0 = iso(weeks[0]), tot = {};
-  for (const k in E) { const e = E[k]; if (e.date < f0 || e.date > today) continue; for (const f in e.values) tot[f] = (tot[f] || 0) + e.values[f]; }
+  const f0 = iso(weeks[0]), tot = {}, ids = new Set(ppl.map(p => p.id));
+  for (const k in E) { const e = E[k]; if (e.date < f0 || e.date > today || !ids.has(e.person)) continue; for (const f in e.values) tot[f] = (tot[f] || 0) + e.values[f]; }
   const wks = weeks.map((w, i) => { const act = ppl.filter(p => activeIn(p.id, w));
     return { w, cur: i === weeks.length - 1, n: act.length, avg: act.length ? Math.round(act.reduce((a, p) => a + weekPct(p.id, w), 0) / act.length) : 0 }; });
-  return { weeks, ppl, rank, houses, tot, wks };
+  // ар бир адамдын сандары
+  let lastW = weeks[weeks.length - 1];
+  for (let i = weeks.length - 1; i >= 0; i--) if (ppl.some(p => activeIn(p.id, weeks[i]))) { lastW = weeks[i]; break; }
+  const sumsAll = pid => { const t = {}; for (const k in E) { const e = E[k]; if (e.person !== pid || e.date > today || e.date < f0) continue; for (const f in e.values) t[f] = (t[f] || 0) + e.values[f]; } return t; };
+  const nums = per === "week"
+    ? ppl.filter(p => activeIn(p.id, lastW)).map(p => ({ p, t: weekSums(p.id, lastW), pct: weekPct(p.id, lastW) })).sort((a, b) => b.pct - a.pct || a.p.name.localeCompare(b.p.name, "ky"))
+    : rank.map(x => ({ p: x.p, t: sumsAll(x.p.id), pct: x.avg }));
+  return { weeks, ppl, rank, houses, tot, wks, nums, lastW };
 }
 
 const q = v => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -69,10 +76,12 @@ const houseName = h => h === OUT ? "Үйдө жашабагандар" : h;
 
 module.exports = async (req, res) => {
   const t = String((req.query && req.query.t) || "rating");
+  const uy = String((req.query && req.query.uy) || "").trim();
+  const per = String((req.query && req.query.p) || "all");
   try {
     const r = await fetch(API + (API.includes("?") ? "&" : "?") + "days=all&t=" + Date.now()).then(x => x.json());
     if (!r || !r.ok) throw new Error(r && r.error || "no data");
-    const R = compute(r.rows, r.users);
+    const R = compute(r.rows, r.users, uy, per);
     let out;
     if (!R) out = [["Азырынча маалымат жок"]];
     else if (t === "rating") {
@@ -87,6 +96,15 @@ module.exports = async (req, res) => {
     } else if (t === "weeks") {
       out = [["Жума", "Катышкандардын орточо %", "Катышкан адам", ""]];
       R.wks.forEach(x => out.push([fmt(x.w) + " – " + fmt(addDays(x.w, 6)), x.avg, x.n, x.cur ? "ушул жума (бүтө элек)" : ""]));
+    } else if (t === "numbers") {
+      const cols = [...ITEMS, ...ZK];
+      out = [["Орун", "Аты", "Үй", ...cols.map(c => c.n + (per === "week" && c.min ? ` (мин. ${c.min})` : c.u ? ` (${c.u})` : "")), "%"]];
+      R.nums.forEach((x, i) => out.push([i + 1, x.p.name, houseName(x.p.house), ...cols.map(c => Math.round(x.t[c.k] || 0)), x.pct]));
+      if (R.nums.length) {
+        const tt = {}; R.nums.forEach(x => cols.forEach(c => tt[c.k] = (tt[c.k] || 0) + (x.t[c.k] || 0)));
+        out.push([], ["", "БААРЫ БИРГЕ", R.nums.length + " адам", ...cols.map(c => Math.round(tt[c.k] || 0)), ""]);
+      }
+      out.unshift([per === "week" ? ("Жума: " + fmt(R.lastW) + " – " + fmt(addDays(R.lastW, 6))) : ("Бардык убакыт: " + fmt(R.weeks[0]) + " – " + fmt(todayD()))], []);
     } else out = [["Белгисиз t"]];
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
