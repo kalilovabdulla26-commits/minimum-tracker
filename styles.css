@@ -439,3 +439,6 @@ select.field{appearance:none;-webkit-appearance:none;color:var(--fg)}
 .zb .zw{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
   font-size:13px;background:var(--card2);opacity:.85;max-width:none}
 .zb .zw:active{transform:scale(.9)}
+.np .weekbar{gap:8px}
+.np .weekbar .btn{white-space:nowrap;font-size:13px;padding:10px 12px;flex:none}
+.np .weekbar b{flex:1;text-align:center;font-size:14px}

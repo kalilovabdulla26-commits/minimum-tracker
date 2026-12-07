@@ -528,6 +528,7 @@ function viewRank(){
     <div class="panel">${body}</div>
     <div class="panel"><h3>Үйлөр</h3>${houses}</div>
     <a class="btn pri wide" href="/report" style="padding:15px;text-align:center">📤 Отчётту жөнөтүү (шилтеме)</a>
+    <a class="btn wide" href="/numbers" style="padding:15px;text-align:center">🔢 Ар бир адам — сан менен</a>
     <a class="btn wide" href="#table" style="padding:15px;text-align:center">📊 Жалпы таблица (кагаздагыдай)</a>
     <p class="muted sm" style="margin:0 4px;text-align:center">% — ар бир адамдын баштагандан бери бүткөн жумаларынын орточосу (12 иш; катышпаган жума — 0%). «4/5 жума» — 5 жуманын 4үндө катышкан.</p>
     ${!API?'<div class="note">Азыр маалымат ушул телефондо гана сакталат, ошондуктан рейтингде башкалар көрүнбөйт.</div>':""}`;
