@@ -48,7 +48,23 @@
   <div class="tbar"><button class="ib" id="tClose" aria-label="Жабуу">✕</button><h3 id="tName"></h3><button class="ib" id="tSound" aria-label="Үн">🔔</button></div>
   <div class="tgoal" id="tGoal"></div>
   <button class="tap" id="tTap" aria-label="Санау"><svg id="tSvg" viewBox="0 0 300 300"></svg></button>
-  <div class="tfoot"><button class="pill" id="tUndo">↶ −1</button><button class="pill" id="tReset">Нөлгө</button></div>
+  <div class="tfoot"><button class="pill" id="tUndo">↶ −1</button><button class="pill" id="tWrite">✏️ Сан жазуу</button><button class="pill" id="tReset">Нөлгө</button></div>
+
+  <div class="twr" id="twBox" hidden>
+    <div class="twin">
+      <h4 id="twTitle">Санды жазуу</h4>
+      <p class="twsub">Тасбихтен (же эсиңизден) канча санадыңыз? Ошол санды жазыңыз.</p>
+      <input class="field twfld" id="twIn" type="number" inputmode="numeric" min="0" step="1" placeholder="0" autocomplete="off">
+      <div class="twq">
+        <button data-tw="33">+33</button><button data-tw="99">+99</button>
+        <button data-tw="100">+100</button><button data-tw="500">+500</button>
+        <button data-tw="1000">+1000</button><button data-tw="c">Тазалоо</button>
+      </div>
+      <button class="wbtn pri" id="twAdd">➕ Бүгүнкүгө кошуу</button>
+      <button class="wbtn" id="twSet">Бүгүнкү сан ушул болсун</button>
+      <button class="wbtn" id="twCancel">Жабуу</button>
+    </div>
+  </div>
 </div>
 
 <script src="config.js"></script>

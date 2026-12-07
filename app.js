@@ -304,7 +304,7 @@ function viewToday(){
   const ws=curWs(),vals=valsOn(me,selDate),sums=weekSums(me,ws);
   let z="";
   zikrsOf().forEach(q=>{const c=+vals["z_"+q.id]||0,done=c>=q.goal;
-    z+=`<button class="zb${done?" done":""}" data-z="${esc(q.id)}"><span class="c">${ring(c/q.goal,40,4,done?"var(--ok)":"var(--prog)")}<i>${done?"✓":""}</i></span><span class="zt"><b>${esc(q.n)}</b><span>${c} / ${q.goal}${q.unit?" "+q.unit:""}</span></span></button>`});
+    z+=`<button class="zb${done?" done":""}" data-z="${esc(q.id)}"><span class="c">${ring(c/q.goal,40,4,done?"var(--ok)":"var(--prog)")}<i>${done?"✓":""}</i></span><span class="zt"><b>${esc(q.n)}</b><span>${c} / ${q.goal}${q.unit?" "+q.unit:""}</span></span>${q.manual?"":`<span class="zw" data-zw="${esc(q.id)}" role="button" tabindex="0" aria-label="Санды жазуу">✏️</span>`}</button>`});
   z+=`<button class="zb add" data-act="zadd"><span class="c">+</span><span class="zt"><b>Зикр кошуу</b></span></button>`;
   let g="";
   ITEMS.forEach(it=>{const w=sums[it.k]||0,t=+vals[it.k]||0,wd=w>=it.min,st=stepOf(it);
@@ -709,7 +709,40 @@ $("tTap").addEventListener("click",()=>{
 });
 $("tUndo").onclick=()=>{if(!T||tasCount()<=0)return;if(T.free){freeCount--;drawTas()}else{const sd=selDate;if(T.date)selDate=T.date;bump(T.key,-1);selDate=sd}};
 $("tReset").onclick=()=>{if(!T)return;const b=$("tReset");if(b.dataset.c){if(T.free){freeCount=0;drawTas()}else{const sd=selDate;if(T.date)selDate=T.date;change(T.key,0);selDate=sd}delete b.dataset.c;b.textContent="Нөлгө"}else{b.dataset.c="1";b.textContent="Ырастоо?";setTimeout(()=>{delete b.dataset.c;b.textContent="Нөлгө"},2500)}};
-$("tClose").onclick=closeTas;
+/* ---- санды кол менен жазуу (электрондук тасбих үчүн) ---- */
+function twOpen(){
+  if(!T)return;
+  const c=tasCount();
+  $("twTitle").textContent=T.name;
+  $("twIn").value="";$("twIn").placeholder="0";
+  $("twSet").textContent=`Бүгүнкү сан ушул болсун (азыр ${c})`;
+  $("twBox").hidden=false;setTimeout(()=>{const i=$("twIn");i.focus();i.select()},50);
+}
+function twClose(){$("twBox").hidden=true}
+const twVal=()=>Math.max(0,Math.floor(+$("twIn").value||0));
+function twApply(mode){
+  if(!T)return;
+  const n=twVal();
+  if(!n&&mode==="add"){twClose();return}
+  if(T.free){freeCount=mode==="add"?freeCount+n:n;drawTas()}
+  else{const sd=selDate;if(T.date)selDate=T.date;
+    if(mode==="add")bump(T.key,n);else change(T.key,n);
+    selDate=sd;drawTas()}
+  twClose();buzz([30,30,30]);
+  toast(mode==="add"?`+${n} кошулду · бүгүн ${tasCount()}`:`Бүгүнкү сан: ${tasCount()}`);
+}
+$("tWrite").onclick=twOpen;
+$("twCancel").onclick=twClose;
+$("twAdd").onclick=()=>twApply("add");
+$("twSet").onclick=()=>twApply("set");
+$("twBox").addEventListener("click",e=>{
+  if(e.target===$("twBox")){twClose();return}
+  const q=e.target.closest("[data-tw]");if(!q)return;
+  const v=q.dataset.tw;
+  $("twIn").value=v==="c"?"":String(twVal()+ +v);
+});
+$("twIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();twApply("add")}});
+$("tClose").onclick=()=>{twClose();closeTas()};
 $("tSound").onclick=()=>{sound=!sound;ls.set("mt_sound",sound?"1":"0");drawTas()};
 
 /* ---------------- events ---------------- */
@@ -721,6 +754,7 @@ document.addEventListener("click",e=>{
   const ck=t.closest("[data-chk]");if(ck){quick(ck.dataset.chk,"chk");return}
   const pl=t.closest("[data-plus]");if(pl){quick(pl.dataset.plus,"plus");return}
   const k=t.closest(".rt[data-k]");if(k){openItem(k.dataset.k);return}
+  const zw=t.closest("[data-zw]");if(zw){const q=zikrsOf().find(x=>x.id===zw.dataset.zw);if(q&&!q.manual){openTas({key:"z_"+q.id,name:q.n,goal:q.goal});twOpen()}return}
   const z=t.closest(".zb[data-z]");if(z){const q=zikrsOf().find(x=>x.id===z.dataset.z);
     if(q){if(q.manual){location.hash="#tasbihat";return}openTas({key:"z_"+q.id,name:q.n,goal:q.goal})}return}
   const ic=t.closest("[data-ic]");if(ic){tapCounter(ic);return}
