@@ -76,8 +76,6 @@ function setTheme(t){document.documentElement.dataset.theme=t;ls.set("mt_theme",
 const API=String(window.SHEET_API||"").trim();
 const FIELDS=["kk","jvsh","rus","prt","thj","orz","kino","mzk","avb","kn","adb","jto","sbk","z_istg","z_slv","z_tsb"];
 // OUT, HOUSES, ROSTER, ALIAS, canon — group.js файлында (отчёт менен жалпы)
-const houseOrder=hs=>[...hs.filter(h=>h!==OUT),OUT];
-const houseBtn=h=>h===OUT?"🚶 Үйдө жашабайм":h;
 const proper=s=>String(s||"").trim().replace(/\s+/g," ").toLocaleLowerCase("ru").replace(/(^|[^a-zа-яёөүң])([a-zа-яёөүң])/gi,(m,a,b)=>a+b.toLocaleUpperCase("ru"));
 const pidOf=(name,house)=>proper(name)+"|"+String(house||"").trim();
 const splitId=id=>[id.slice(0,-11),id.slice(-10)];

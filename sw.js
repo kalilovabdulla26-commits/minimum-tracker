@@ -1,5 +1,5 @@
 // Минимум — service worker: интернетсиз да ачылат (Жевшен, Тасбихат тексттери да)
-const CACHE="minimum-v18";
+const CACHE="minimum-v19";
 const SHELL=["/","/index.html","/styles.css","/app.js","/group.js","/core.js","/install.js","/login.js","/config.js","/manifest.json",
   "/icon.svg","/icon-192.png","/icon-512.png","/apple-touch-icon.png","/data/jawshan.json","/data/tasbihat.json"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});

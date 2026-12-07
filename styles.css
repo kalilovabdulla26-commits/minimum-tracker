@@ -442,3 +442,7 @@ select.field{appearance:none;-webkit-appearance:none;color:var(--fg)}
 .np .weekbar{gap:8px}
 .np .weekbar .btn{white-space:nowrap;font-size:13px;padding:10px 12px;flex:none}
 .np .weekbar b{flex:1;text-align:center;font-size:14px}
+.hl{gap:12px}
+.hl-chips{display:flex;flex-wrap:wrap;gap:8px}
+.hl-chips a{padding:10px 14px;border-radius:999px;background:var(--card2);font-weight:700;font-size:14px;color:var(--fg);text-decoration:none}
+.hl-chips a.on{background:var(--accent);color:var(--accent-ink)}

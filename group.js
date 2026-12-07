@@ -10,4 +10,6 @@ var ALIAS={
   "Зиядинов Усог|Мэрия":"Зиядинов Усон|Мэрия",
   "Кошмурат|ХБК":"Кошмурат Турдубеков|ХБК",
 };
+var houseOrder=hs=>[...hs.filter(h=>h!==OUT),OUT];
+var houseBtn=h=>h===OUT?"🚶 Үйдө жашабайм":h;
 var canon=id=>ALIAS[id]||id;

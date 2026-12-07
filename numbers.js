@@ -16,13 +16,13 @@ function sumsAll(pid){const t={},today=iso(new Date());for(const k in E){const e
 function rowsFor(){
   const weeks=weeksList();if(!weeks.length)return{rows:[],label:"",ws:null};
   if(seg==="all"){
-    const ppl=[...P.values()].filter(p=>weeks.some(w=>activeIn(p.id,w)));
+    const ppl=[...P.values()].filter(p=>inUy(p)&&weeks.some(w=>activeIn(p.id,w)));
     const rows=ppl.map(p=>({p,t:sumsAll(p.id),pct:personAll(p.id,weeks).avg}))
       .sort((a,b)=>b.pct-a.pct||a.p.name.localeCompare(b.p.name,"ky"));
     return{rows,label:fmt(weeks[0])+" – "+fmt(new Date()),ws:null};
   }
   const ws=curWeek();
-  const ppl=[...P.values()].filter(p=>activeIn(p.id,ws));
+  const ppl=[...P.values()].filter(p=>inUy(p)&&activeIn(p.id,ws));
   const rows=ppl.map(p=>({p,t:weekSums(p.id,ws),pct:weekPct(p.id,ws)}))
     .sort((a,b)=>b.pct-a.pct||a.p.name.localeCompare(b.p.name,"ky"));
   return{rows,label:fmt(ws)+" – "+fmt(addDays(ws,6)),ws};
@@ -43,7 +43,7 @@ function render(){
   const tot={};rows.forEach(r=>ALL.forEach(c=>tot[c.k]=(tot[c.k]||0)+(r.t[c.k]||0)));
   const foot=rows.length?`<tr><td class="nm">Баары бирге<small>${rows.length} адам</small></td>${ALL.map(c=>`<td class="${c.zik?"zc":""}">${nf(tot[c.k]||0)}</td>`).join("")}<td></td></tr>`:"";
   root.innerHTML=`
-  <header class="np-hero"><h1>Ар бир адам — сан менен</h1><p>${label}</p></header>
+  <header class="np-hero"><h1>${UY?esc(houseName(UY))+" — сан менен":"Ар бир адам — сан менен"}</h1><p>${label}</p></header>
   <div class="np-ctl">
     <div class="np-seg">
       <button data-m="week" class="${seg==="week"?"on":""}">Ушул жума</button>
@@ -55,20 +55,21 @@ function render(){
   </div>
   <div class="np-wrap"><table class="np-t"><thead>${head}</thead><tbody>${body||`<tr><td class="nm">—</td><td colspan="${ALL.length+1}" class="empty">Табылган жок</td></tr>`}</tbody>${foot?`<tfoot>${foot}</tfoot>`:""}</table></div>
   <button class="btn pri wide" data-act="csv" style="padding:14px">⬇ Excel'ге жүктөө</button>
+  ${houseLinks("/numbers")}
   <p class="np-note">${isWeek?"Жашыл — жумалык минимум толду, сары — башталган. «мин.» — жумалык минимум.":"Бардык сан — башынан бери кошулган. % — бүткөн жумалардын орточосу."}<br>
-    <a href="/report">🏆 Жалпы отчёт</a> · <a href="/">Белги коюу</a></p>`;
+    <a href="/report${UY?"?uy="+encodeURIComponent(UY):""}">🏆 ${UY?"Ушул үйдүн отчёту":"Жалпы отчёт"}</a> · <a href="/">Белги коюу</a></p>`;
   const i=$("npQ");i.oninput=()=>{q=i.value;const pos=i.selectionStart;render();const n=$("npQ");n.focus();n.setSelectionRange(pos,pos)};
 }
 function csvDownload(){
   const{rows,label}=rowsFor(),isWeek=seg!=="all";
   const qt=x=>`"${String(x).replace(/"/g,'""')}"`;
-  const L=[[`Минимум — ${label}`].map(qt).join(";"),
+  const L=[[`Минимум — ${UY?houseName(UY)+" · ":""}${label}`].map(qt).join(";"),
     ["Аты","Үй",...ALL.map(c=>c.n+(isWeek&&c.min?` (мин. ${c.min})`:"")),"%"].map(qt).join(";")];
   rows.forEach(r=>L.push([r.p.name,r.p.house||"",...ALL.map(c=>Math.round(r.t[c.k]||0)),r.pct].map(qt).join(";")));
   const b=new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`minimum_sandar_${isWeek?"juma":"bardygy"}.csv`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`minimum_${UY?UY.replace(/\s+/g,"_")+"_":""}sandar_${isWeek?"juma":"bardygy"}.csv`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-  const t=$("toast");t.innerHTML="<span>Файл жүктөлдү ✓</span>";t.hidden=false;setTimeout(()=>t.hidden=true,2500);
+  toastMsg("Файл жүктөлдү ✓");
 }
 document.addEventListener("click",e=>{
   const m=e.target.closest("[data-m]");
@@ -80,7 +81,7 @@ document.addEventListener("click",e=>{
 let inited=false;
 function initWeek(){
   const w=weeksList();
-  for(let i=w.length-1;i>=0;i--)if([...P.values()].some(p=>activeIn(p.id,w[i]))){wOff=i-(w.length-1);break}
+  for(let i=w.length-1;i>=0;i--)if([...P.values()].some(p=>inUy(p)&&activeIn(p.id,w[i]))){wOff=i-(w.length-1);break}
   seg=wOff===0?"week":"prev";
 }
 function onData(){if(!inited&&weeksList().length){inited=true;initWeek()}render()}
