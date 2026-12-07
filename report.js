@@ -15,24 +15,23 @@ function compute(){
   return{weeks,from,ppl,rank,houses,tot,wk,doneN:done.length,groupAvg,fullTotal:rank.reduce((a,x)=>a+x.full,0)};
 }
 
-function render(){
+function renderRep(){
   const root=$("rp");
   if(!R){root.innerHTML='<div class="rp-load">Азырынча маалымат жок.</div>';return}
   const{from,ppl,rank,houses,tot,wk,doneN,groupAvg,fullTotal}=R;
   const totRow=it=>`<div class="tot"><span>${esc(it.n)}</span><b>${nf(tot[it.k]||0)}</b><small>${esc(it.u)}</small></div>`;
   const mx=Math.max(1,...wk.map(x=>x.avg));
-  root.innerHTML=`
+  root.innerHTML=`${tabsHTML()}
   <header class="rp-hero">${LOGO}<h1>${UY?esc(houseName(UY)):"Минимум — жалпы отчёт"}</h1><p>${fmt(from)}.${from.getFullYear()} – ${fmt(new Date())}.${new Date().getFullYear()}</p>
     <div class="rp-kpis"><div><b>${ppl.length}</b><span>адам</span></div><div><b>${doneN}</b><span>бүткөн жума</span></div><div><b>${groupAvg}%</b><span>орточо</span></div><div><b>${fullTotal}</b><span>100% жума</span></div></div></header>
   <div class="rp-act"><button class="btn pri" id="share">🔗 Шилтемени жөнөтүү</button><button class="btn" id="copy">📋 Текст катары</button></div>
-  <a class="btn wide" href="/numbers${UY?"?uy="+encodeURIComponent(UY):""}" style="padding:14px;text-align:center">🔢 Ар бир адам — сан менен</a>
 
   <div class="sec"><h2>🏆 ${UY?"Үйдүн рейтинги":"Жалпы рейтинг"}</h2><span class="muted sm">${rank.length} адам</span></div>
   <div class="panel">${rank.map((x,i)=>`<div class="rk rk4${i<3&&x.avg>0?" top":""}"><span class="pl">${i<3&&x.avg>0?MED[i]:i+1}</span><div><b>${esc(x.p.name)}</b> <span class="hs">${esc(x.p.house===OUT?"үйдө жашабайт":x.p.house)}</span><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--accent)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.activeN}/${x.span} жума</span></div>`).join("")}</div>
 
   ${UY?"":`<div class="sec"><h2>🏠 Үйлөр</h2></div>
   <div class="panel">${houses.map((x,i)=>`<div class="rk rk4"><span class="pl">${i<3?MED[i]:i+1}</span><div><b>${esc(houseName(x.h))}</b><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--prog)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.n} адам</span></div>`).join("")}</div>`}
-  ${houseLinks("/report")}
+  ${houseLinks()}
 
   <div class="sec"><h2>📈 Жума сайын</h2><span class="muted sm">катышкандардын орточосу</span></div>
   <div class="panel rp-wk"><div class="bar2">${wk.map(x=>`<div class="col${x.cur?" cur":""}"><b>${x.avg}%</b><i style="height:${Math.max(4,x.avg/mx*90)}px"></i><small>${fmt(x.w)}</small><small>${x.n} адам</small></div>`).join("")}</div>
@@ -64,6 +63,7 @@ async function copyText(){
   try{await navigator.clipboard.writeText(txt);toast("Отчёт көчүрүлдү — WhatsApp/Telegram'га коюңуз ✓")}catch(e){prompt("Көчүрүңүз:",txt)}
 }
 
-function onData(){R=compute();render()}
-function onFail(){if(!R)$("rp").innerHTML='<div class="rp-load">Интернет жок же таблица жооп берген жок. Бетти кайра ачып көрүңүз.</div>'}
+function renderAll(){if(TAB==="num"){if(!inited&&weeksList().length){inited=true;initWeek()}renderNum()}else renderRep()}
+function onData(){R=compute();renderAll()}
+function onFail(){if(!R&&!P.size)$("rp").innerHTML='<div class="rp-load">Интернет жок же таблица жооп берген жок. Бетти кайра ачып көрүңүз.</div>'}
 if(!API)$("rp").innerHTML='<div class="rp-load">Таблица туташкан эмес.</div>';else loadData();

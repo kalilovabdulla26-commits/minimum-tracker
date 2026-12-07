@@ -28,8 +28,8 @@ function rowsFor(){
   return{rows,label:fmt(ws)+" – "+fmt(addDays(ws,6)),ws};
 }
 
-function render(){
-  const root=$("np"),weeks=weeksList();
+function renderNum(){
+  const root=$("rp"),weeks=weeksList();
   if(!weeks.length){root.innerHTML='<div class="np-load">Азырынча маалымат жок.</div>';return}
   const{rows,label,ws}=rowsFor();
   const qq=q.trim().toLocaleLowerCase("ru");
@@ -42,7 +42,7 @@ function render(){
       return `<td class="${cl}${!v?" z":""}">${v?nf(v):"·"}</td>`}).join("")}<td class="pc"><span class="chip ${cls(r.pct)}">${r.pct}</span></td></tr>`).join("");
   const tot={};rows.forEach(r=>ALL.forEach(c=>tot[c.k]=(tot[c.k]||0)+(r.t[c.k]||0)));
   const foot=rows.length?`<tr><td class="nm">Баары бирге<small>${rows.length} адам</small></td>${ALL.map(c=>`<td class="${c.zik?"zc":""}">${nf(tot[c.k]||0)}</td>`).join("")}<td></td></tr>`:"";
-  root.innerHTML=`
+  root.innerHTML=`${tabsHTML()}
   <header class="np-hero"><h1>${UY?esc(houseName(UY))+" — сан менен":"Ар бир адам — сан менен"}</h1><p>${label}</p></header>
   <div class="np-ctl">
     <div class="np-seg">
@@ -55,12 +55,12 @@ function render(){
   </div>
   <div class="np-wrap"><table class="np-t"><thead>${head}</thead><tbody>${body||`<tr><td class="nm">—</td><td colspan="${ALL.length+1}" class="empty">Табылган жок</td></tr>`}</tbody>${foot?`<tfoot>${foot}</tfoot>`:""}</table></div>
   <button class="btn pri wide" data-act="csv" style="padding:14px">⬇ Excel'ге жүктөө</button>
-  ${houseLinks("/numbers")}
+  ${houseLinks()}
   <p class="np-note">${isWeek?"Жашыл — жумалык минимум толду, сары — башталган. «мин.» — жумалык минимум.":"Бардык сан — башынан бери кошулган. % — бүткөн жумалардын орточосу."}<br>
-    <a href="/report${UY?"?uy="+encodeURIComponent(UY):""}">🏆 ${UY?"Ушул үйдүн отчёту":"Жалпы отчёт"}</a> · <a href="/">Белги коюу</a></p>`;
-  const i=$("npQ");i.oninput=()=>{q=i.value;const pos=i.selectionStart;render();const n=$("npQ");n.focus();n.setSelectionRange(pos,pos)};
+    <a href="/">Белги коюу</a></p>`;
+  const i=$("npQ");i.oninput=()=>{q=i.value;const pos=i.selectionStart;renderNum();const n=$("npQ");n.focus();n.setSelectionRange(pos,pos)};
 }
-function csvDownload(){
+function csvNum(){
   const{rows,label}=rowsFor(),isWeek=seg!=="all";
   const qt=x=>`"${String(x).replace(/"/g,'""')}"`;
   const L=[[`Минимум — ${UY?houseName(UY)+" · ":""}${label}`].map(qt).join(";"),
@@ -73,10 +73,10 @@ function csvDownload(){
 }
 document.addEventListener("click",e=>{
   const m=e.target.closest("[data-m]");
-  if(m){const v=m.dataset.m;seg=v;wOff=v==="prev"?-1:0;render();return}
+  if(m){const v=m.dataset.m;seg=v;wOff=v==="prev"?-1:0;renderNum();return}
   const w=e.target.closest("[data-wk]");
-  if(w){const n=weeksList().length;wOff=Math.min(0,Math.max(-(n-1),wOff+ +w.dataset.wk));seg=wOff===0?"week":"prev";render();return}
-  if(e.target.closest('[data-act="csv"]'))csvDownload();
+  if(w){const n=weeksList().length;wOff=Math.min(0,Math.max(-(n-1),wOff+ +w.dataset.wk));seg=wOff===0?"week":"prev";renderNum();return}
+  if(e.target.closest('[data-act="csv"]'))csvNum();
 });
 let inited=false;
 function initWeek(){
@@ -84,6 +84,3 @@ function initWeek(){
   for(let i=w.length-1;i>=0;i--)if([...P.values()].some(p=>inUy(p)&&activeIn(p.id,w[i]))){wOff=i-(w.length-1);break}
   seg=wOff===0?"week":"prev";
 }
-function onData(){if(!inited&&weeksList().length){inited=true;initWeek()}render()}
-function onFail(){if(!$("npQ"))$("np").innerHTML='<div class="np-load">Интернет жок же таблица жооп берген жок. Бетти кайра ачып көрүңүз.</div>'}
-if(!API)$("np").innerHTML='<div class="np-load">Таблица туташкан эмес.</div>';else loadData();

@@ -32,6 +32,13 @@ let E={},P=new Map(),R=null;
 const UY=(()=>{try{const v=new URLSearchParams(location.search).get("uy")||"";return v.trim()}catch(e){return ""}})();
 const inUy=p=>!UY||String(p.house||"")===UY;
 const uyUrl=(base,h)=>location.origin+base+(h?"?uy="+encodeURIComponent(h):"");
+let TAB=(location.hash||"").replace("#","")==="sandar"?"num":"rep";
+function tabsHTML(){return `<div class="tabs2">
+  <button data-tab="rep" class="${TAB==="rep"?"on":""}">🏆 Отчёт</button>
+  <button data-tab="num" class="${TAB==="num"?"on":""}">🔢 Сандар</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;
+  TAB=b.dataset.tab;history.replaceState(null,"",location.pathname+location.search+(TAB==="num"?"#sandar":""));renderAll()});
+addEventListener("hashchange",()=>{const t=(location.hash||"").replace("#","")==="sandar"?"num":"rep";if(t!==TAB){TAB=t;renderAll()}});
 const allHouses=()=>{const s=new Set();P.forEach(p=>{if(p.house)s.add(p.house)});return houseOrder([...s].sort((a,b)=>a.localeCompare(b,"ky")))};
 
 function build(rows,users){
@@ -84,21 +91,22 @@ async function loadData(cacheKey){
 }
 
 /* ---- үйлөрдүн шилтемелери (ар бир үйдүн өз барагы) ---- */
-function houseLinks(base){
+function houseLinks(){
+  const base=location.pathname;
   const hs=allHouses();if(!hs.length)return "";
   return `<div class="sec"><h2>🏠 Ар бир үйдүн өз барагы</h2></div>
   <div class="panel hl">
     <div class="hl-chips">
-      <a class="${UY?"":"on"}" href="${base}">Баары</a>
-      ${hs.map(h=>`<a class="${UY===h?"on":""}" href="${base}?uy=${encodeURIComponent(h)}">${esc(houseName(h))}</a>`).join("")}
+      <a class="${UY?"":"on"}" href="${base}${TAB==="num"?"#sandar":""}">Баары</a>
+      ${hs.map(h=>`<a class="${UY===h?"on":""}" href="${base}?uy=${encodeURIComponent(h)}${TAB==="num"?"#sandar":""}">${esc(houseName(h))}</a>`).join("")}
     </div>
-    <button class="wbtn" data-copyuy="${esc(base)}">🔗 ${UY?"Ушул үйдүн шилтемесин көчүрүү":"Ушул барактын шилтемесин көчүрүү"}</button>
+    <button class="wbtn" data-copyuy="1">🔗 ${UY?"Ушул үйдүн шилтемесин көчүрүү":"Ушул барактын шилтемесин көчүрүү"}</button>
   </div>`;
 }
 function toastMsg(m){const t=$("toast");if(!t)return;t.innerHTML=`<span>${m}</span>`;t.hidden=false;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>t.hidden=true,2600)}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-copyuy]");if(!b)return;
-  const u=uyUrl(b.dataset.copyuy,UY);
+  const u=uyUrl("/report",UY);
   if(navigator.share){try{await navigator.share({title:UY?"Минимум — "+houseName(UY):"Минимум",url:u});return}catch(x){if(x&&x.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(u);toastMsg("Шилтеме көчүрүлдү ✓")}catch(x){prompt("Шилтеме:",u)}
 });
