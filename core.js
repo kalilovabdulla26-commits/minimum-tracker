@@ -43,11 +43,11 @@ const allHouses=()=>{const s=new Set();P.forEach(p=>{if(p.house)s.add(p.house)})
 
 function build(rows,users){
   E={};P=new Map();
-  const add=id=>{if(!P.has(id)){const[n,h]=id.split("|");P.set(id,{id,name:n,house:h||""})}};
+  const add=id=>{if(hidden(id))return;if(!P.has(id)){const[n,h]=id.split("|");P.set(id,{id,name:n,house:h||""})}};
   const put=(pid,d,vals)=>{const k=pid+"_"+d,e=E[k]||(E[k]={person:pid,date:d,values:{}});
     for(const f in vals){const x=+vals[f]||0;if(!x)continue;const g=f==="mzk"?"z_tsb":f;e.values[g]=(e.values[g]||0)+x}};
   rows.forEach(r=>{
-    const raw=pidOf(r.n,r.h),pid=canon(raw);add(pid);
+    const raw=pidOf(r.n,r.h),pid=canon(raw);if(hidden(pid))return;add(pid);
     if(r.k&&raw===pid&&r.j)put(pid,r.d,r.j);
     else{const v={};FIELDS.forEach((f,i)=>{v[f]=+(r.v||[])[i]||0});put(pid,r.d,v)}
   });

@@ -90,9 +90,10 @@ function rebuild(id){
 function applyRows(rows){
   lastRows=rows||[];base={};
   const ppl=new Map(),srv={};
-  const add=id=>{if(!ppl.has(id)){const [n,h]=id.split("|");ppl.set(id,{id,name:n,house:h||""})}};
+  const add=id=>{if(hidden(id))return;if(!ppl.has(id)){const [n,h]=id.split("|");ppl.set(id,{id,name:n,house:h||""})}};
   lastRows.forEach(r=>{
     const raw=pidOf(r.n,r.h),pid=canon(raw),id=pid+"_"+r.d;
+    if(hidden(pid))return;
     add(pid);
     if(r.k&&raw===pid){srv[r.k]=r.j||{};return}
     const b=base[id]||(base[id]={});

@@ -7,8 +7,9 @@ const G = {};
 vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), "group.js"), "utf8"), G);
 const CFG = vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), "config.js"), "utf8") + ";window", { window: {} });
 const API = String(CFG.SHEET_API || "").trim();
-const { OUT, ALIAS } = G;
+const { OUT, ALIAS, HIDE } = G;
 const canon = id => ALIAS[id] || id;
+const hidden = id => !!HIDE[canon(id)];
 
 const ITEMS = [["kk","Курани Карим",5,"бет"],["jvsh","Жевшен",1,"бап"],["rus","Рисале-и Нур",21,"бет"],["prt","Пырланта",35,"бет"],
   ["thj","Тахажжуд",2,"жолу"],["orz","Орозо",1,"күн"],["kino","Уаз",30,"мүн"],["avb","Авабин намазы",3,"жолу"],
@@ -29,10 +30,10 @@ const pidOf = (n, h) => proper(n) + "|" + String(h || "").trim();
 
 function compute(rows, users, uy, per) {
   const E = {}, P = new Map();
-  const add = id => { if (!P.has(id)) { const [n, h] = id.split("|"); P.set(id, { id, name: n, house: h || "" }); } };
+  const add = id => { if (hidden(id)) return; if (!P.has(id)) { const [n, h] = id.split("|"); P.set(id, { id, name: n, house: h || "" }); } };
   const put = (pid, d, vals) => { const k = pid + "_" + d, e = E[k] || (E[k] = { person: pid, date: d, values: {} });
     for (const f in vals) { const x = +vals[f] || 0; if (!x) continue; const g = f === "mzk" ? "z_tsb" : f; e.values[g] = (e.values[g] || 0) + x; } };
-  rows.forEach(r => { const raw = pidOf(r.n, r.h), pid = canon(raw); add(pid);
+  rows.forEach(r => { const raw = pidOf(r.n, r.h), pid = canon(raw); if (hidden(pid)) return; add(pid);
     if (r.k && raw === pid && r.j) put(pid, r.d, r.j);
     else { const v = {}; FIELDS.forEach((f, i) => { v[f] = +(r.v || [])[i] || 0; }); put(pid, r.d, v); } });
   (users || []).forEach(u => add(canon(u.id)));

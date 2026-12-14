@@ -13,3 +13,6 @@ var ALIAS={
 var houseOrder=hs=>[...hs.filter(h=>h!==OUT),OUT];
 var houseBtn=h=>h===OUT?"🚶 Үйдө жашабайм":h;
 var canon=id=>ALIAS[id]||id;
+// Топтон чыккандар: таблицадагы жооптору сакталат, бирок тизмеде/отчётто көрүнбөйт
+var HIDE={"Абдумомун|Таатан":1,"Искак|Таатан":1};
+var hidden=id=>!!HIDE[canon(id)];
