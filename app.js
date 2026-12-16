@@ -133,9 +133,11 @@ function change(k,val,date=selDate){
 const bump=(k,d=1,date=selDate)=>change(k,(+valsOn(me,date)[k]||0)+d,date);
 
 /* ---------- кирүү (аты+үй = логин, сырсөз) ---------- */
-let auth=(()=>{try{return JSON.parse(ls.get("mt_auth")||"null")}catch(e){return null}})();
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+try{localStorage.removeItem("mt_auth")}catch(e){} // эски туруктуу сессияны тазалоо
+let auth=(()=>{try{const a=JSON.parse(ss.get("mt_auth")||"null");return a&&!hidden(a.id)?a:null}catch(e){return null}})();
 const needAuth=()=>!!API;
-function setAuth(a){auth=a;if(a){ls.set("mt_auth",JSON.stringify(a));me=a.id;ls.set("mt_person",me)}else{try{localStorage.removeItem("mt_auth")}catch(e){};me="";ls.set("mt_person","")}}
+function setAuth(a){auth=a;if(a){ss.set("mt_auth",JSON.stringify(a));me=a.id;ls.set("mt_person",me)}else{ss.del("mt_auth");me="";ls.set("mt_person","")}}
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)});return r.json()}
 const AUTH_ERR={wrong:"Сырсөз туура эмес",locked:"Көп жолу туура эмес терилди. Бир аздан кийин кайра аракет кылыңыз",exists:"Бул ат+үй мурун катталган — тизмеден таап, сырсөз менен кириңиз",short:"Сырсөз кеминде 4 белги болсун",nouser:"Бул адам катталган эмес",name:"Атыңызды жана үйүңүздү жазыңыз"};
 
@@ -258,7 +260,7 @@ async function changeHouse(oldId,house){
 function parseHash(){
   const h=(location.hash||"#today").slice(1);
   const m=h.match(/^([a-z]+)(?:-(.+))?$/)||[];
-  route=["today","jawshan","tasbihat","stats","rank","table"].includes(m[1])?m[1]:"today";
+  route=["today","jawshan","tasbihat","stats"].includes(m[1])?m[1]:"today";
   routeArg=m[2]||null;
 }
 addEventListener("hashchange",()=>{parseHash();render();scrollTo(0,0)});
@@ -275,16 +277,14 @@ function render(){
   $("scoreRing").innerHTML=ring(sc/100,46,4.5,"var(--hero-fg)",`<text x="23" y="27.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--hero-fg)">${sc}%</text>`,"rgba(255,255,255,.18)");
   heroDates();
   const sk=p?streak(me):0;$("streak").hidden=!sk;$("streak").textContent="🔥 "+sk;
-  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===(route==="table"?"rank":route)));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===route));
   document.documentElement.style.setProperty("--read",readSize+"px");
   const v=$("view");
   const keepFocus=document.activeElement?.id;
   if(route==="today")v.innerHTML=viewToday();
   else if(route==="jawshan")v.innerHTML=routeArg?viewBap(+routeArg):viewJawshan();
   else if(route==="tasbihat")v.innerHTML=viewTasbihat(routeArg||defaultPrayer());
-  else if(route==="stats")v.innerHTML=viewStats();
-  else if(route==="table")v.innerHTML=viewTable();
-  else v.innerHTML=viewRank();
+  else v.innerHTML=viewStats();
   if(keepFocus&&$(keepFocus)&&keepFocus!=="view")$(keepFocus).focus();
   if(sheetRedraw)sheetRedraw();
   if(!$("tas").hidden)drawTas();
@@ -504,12 +504,7 @@ function viewStatsAll(){
       <div class="panel"><h3>Бардык жумалар</h3><svg class="chart" viewBox="0 0 340 140" role="img" aria-label="Ар бир жуманын пайызы">${svg}</svg></div>
       <div class="panel"><h3>Жалпы канча жасадым</h3><div class="tots">${items.map(it=>totRow(t,it)).join("")}${zk.map(z=>totRow(t,z)).join("")}</div></div>`;
   }
-  const ppl=people.filter(p=>weeks.some(w=>activeIn(p.id,w)));
-  const g=sumsFor(null,from);
-  return `${mine}
-    <div class="sec"><h2>Бардыгы бирге</h2><span class="muted sm">${ppl.length} адам · ${nW} жума</span></div>
-    <div class="panel"><div class="tots">${items.map(it=>totRow(g,it)).join("")}${zk.map(z=>totRow(g,z)).join("")}</div></div>
-    <a class="btn pri wide" href="#rank" style="padding:15px;text-align:center">🏆 Жалпы рейтинг</a>`;
+  return mine||'<div class="empty">Азырынча маалымат жок.</div>';
 }
 function activeIn(pid,ws){for(let i=0;i<7;i++)if(dayHas(pid,iso(addDays(ws,i))))return true;return false}
 function weekPeople(ws){return people.filter(p=>activeIn(p.id,ws)||p.id===me)}
