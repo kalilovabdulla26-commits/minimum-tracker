@@ -101,7 +101,6 @@ function houseLinks(){
       <a class="${UY?"":"on"}" href="${base}${TAB==="num"?"#sandar":""}">Баары</a>
       ${hs.map(h=>`<a class="${UY===h?"on":""}" href="${base}?uy=${encodeURIComponent(h)}${TAB==="num"?"#sandar":""}">${esc(houseName(h))}</a>`).join("")}
     </div>
-    <button class="wbtn" data-copyuy="1">🔗 ${UY?"Ушул үйдүн шилтемесин көчүрүү":"Ушул барактын шилтемесин көчүрүү"}</button>
   </div>`;
 }
 function toastMsg(m){const t=$("toast");if(!t)return;t.innerHTML=`<span>${m}</span>`;t.hidden=false;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>t.hidden=true,2600)}

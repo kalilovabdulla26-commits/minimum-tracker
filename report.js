@@ -24,7 +24,7 @@ function renderRep(){
   root.innerHTML=`${tabsHTML()}
   <header class="rp-hero">${LOGO}<h1>${UY?esc(houseName(UY)):"Минимум — жалпы отчёт"}</h1><p>${fmt(from)}.${from.getFullYear()} – ${fmt(new Date())}.${new Date().getFullYear()}</p>
     <div class="rp-kpis"><div><b>${ppl.length}</b><span>адам</span></div><div><b>${doneN}</b><span>бүткөн жума</span></div><div><b>${groupAvg}%</b><span>орточо</span></div><div><b>${fullTotal}</b><span>100% жума</span></div></div></header>
-  <div class="rp-act"><button class="btn pri" id="share">🔗 Шилтемени жөнөтүү</button><button class="btn" id="copy">📋 Текст катары</button></div>
+  <div class="rp-act" style="grid-template-columns:1fr"><button class="btn pri" id="copy">📋 Текст катары көчүрүү</button></div>
 
   <div class="sec"><h2>🏆 ${UY?"Үйдүн рейтинги":"Жалпы рейтинг"}</h2><span class="muted sm">${rank.length} адам</span></div>
   <div class="panel">${rank.map((x,i)=>`<div class="rk rk4${i<3&&x.avg>0?" top":""}"><span class="pl">${i<3&&x.avg>0?MED[i]:i+1}</span><div><b>${esc(x.p.name)}</b> <span class="hs">${esc(x.p.house===OUT?"үйдө жашабайт":x.p.house)}</span><div class="bar" style="margin-top:6px"><div style="width:${x.avg}%;background:var(--accent)"></div></div></div><span class="chip ${cls(x.avg)}">${x.avg}%</span><span class="dl eq">${x.activeN}/${x.span} жума</span></div>`).join("")}</div>
@@ -42,7 +42,7 @@ function renderRep(){
 
   <p class="rp-note">% — ар бир адамдын биринчи жумасынан бери бүткөн жумаларынын орточосу (12 иш; катышпаган жума — 0%). «4/5 жума» — 5 жуманын 4үндө катышкан.</p>
   <div class="rp-foot">Белги коюу үчүн: <a href="/">minimum-tracker.vercel.app</a><br>Отчёт өзү жаңыланып турат.</div>`;
-  $("share").onclick=share;$("copy").onclick=copyText;
+  $("copy").onclick=copyText;
 }
 function toast(m){const t=$("toast");t.innerHTML=`<span>${m}</span>`;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3000)}
 const URL0=uyUrl("",UY);
