@@ -75,7 +75,10 @@ const csv = rows => rows.map(r => r.map(q).join(",")).join("\n") + "\n";
 const MED = ["🥇", "🥈", "🥉"];
 const houseName = h => h === OUT ? "Үйдө жашабагандар" : h;
 
+const KEY = "e4f55ca07ab4";
+
 module.exports = async (req, res) => {
+  if (String((req.query || {}).key || "") !== KEY) { res.status(404).send("Not found"); return; }
   const t = String((req.query && req.query.t) || "rating");
   const uy = String((req.query && req.query.uy) || "").trim();
   const per = String((req.query && req.query.p) || "all");

@@ -45,7 +45,7 @@ function renderRep(){
   $("share").onclick=share;$("copy").onclick=copyText;
 }
 function toast(m){const t=$("toast");t.innerHTML=`<span>${m}</span>`;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3000)}
-const URL0=uyUrl("/report",UY);
+const URL0=uyUrl("",UY);
 async function share(){
   const data={title:UY?"Минимум — "+houseName(UY):"Минимум — жалпы отчёт",text:UY?houseName(UY)+": рейтинг жана статистика":"Минимум: жалпы рейтинг жана статистика",url:URL0};
   if(navigator.share){try{await navigator.share(data);return}catch(e){if(e&&e.name==="AbortError")return}}

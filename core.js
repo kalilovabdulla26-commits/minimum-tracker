@@ -31,7 +31,8 @@ let E={},P=new Map(),R=null;
 /* бир үйдүн өз барагы: ?uy=ХБК */
 const UY=(()=>{try{const v=new URLSearchParams(location.search).get("uy")||"";return v.trim()}catch(e){return ""}})();
 const inUy=p=>!UY||String(p.house||"")===UY;
-const uyUrl=(base,h)=>location.origin+base+(h?"?uy="+encodeURIComponent(h):"");
+const selfPath=()=>location.pathname.replace(/\.html$/,"");
+const uyUrl=(base,h)=>location.origin+(base||selfPath())+(h?"?uy="+encodeURIComponent(h):"");
 let TAB=(location.hash||"").replace("#","")==="sandar"?"num":"rep";
 function tabsHTML(){return `<div class="tabs2">
   <button data-tab="rep" class="${TAB==="rep"?"on":""}">🏆 Отчёт</button>
@@ -106,7 +107,7 @@ function houseLinks(){
 function toastMsg(m){const t=$("toast");if(!t)return;t.innerHTML=`<span>${m}</span>`;t.hidden=false;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>t.hidden=true,2600)}
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-copyuy]");if(!b)return;
-  const u=uyUrl("/report",UY);
+  const u=uyUrl("",UY);
   if(navigator.share){try{await navigator.share({title:UY?"Минимум — "+houseName(UY):"Минимум",url:u});return}catch(x){if(x&&x.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(u);toastMsg("Шилтеме көчүрүлдү ✓")}catch(x){prompt("Шилтеме:",u)}
 });
