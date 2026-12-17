@@ -260,7 +260,7 @@ async function changeHouse(oldId,house){
 function parseHash(){
   const h=(location.hash||"#today").slice(1);
   const m=h.match(/^([a-z]+)(?:-(.+))?$/)||[];
-  route=["today","jawshan","tasbihat","stats"].includes(m[1])?m[1]:"today";
+  route=["today","jawshan","tasbihat","stats","tes"].includes(m[1])?m[1]:"today";
   routeArg=m[2]||null;
 }
 addEventListener("hashchange",()=>{parseHash();render();scrollTo(0,0)});
@@ -284,10 +284,12 @@ function render(){
   if(route==="today")v.innerHTML=viewToday();
   else if(route==="jawshan")v.innerHTML=routeArg?viewBap(+routeArg):viewJawshan();
   else if(route==="tasbihat")v.innerHTML=viewTasbihat(routeArg||defaultPrayer());
+  else if(route==="tes")v.innerHTML=(window.viewBeads?viewBeads():"");
   else v.innerHTML=viewStats();
   if(keepFocus&&$(keepFocus)&&keepFocus!=="view")$(keepFocus).focus();
   if(sheetRedraw)sheetRedraw();
   if(!$("tas").hidden)drawTas();
+  if(route==="tes"&&window.initBeads)initBeads();
 }
 
 function strip(){
