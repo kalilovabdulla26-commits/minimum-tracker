@@ -65,7 +65,7 @@
         <ellipse cx="-6.5" cy="-7.5" rx="7" ry="4.5" fill="#ffffff" opacity=".45"/>
       </g>`;
     }
-    return `<g id="neck" style="transition:transform .16s cubic-bezier(.2,.7,.3,1)" transform="rotate(${(-count*STEP).toFixed(3)} ${cx} ${cyBig})">${s}</g>`;
+    return `<g id="neck" style="transition:transform .26s cubic-bezier(.34,1.26,.5,1)" transform="rotate(${(-count*STEP).toFixed(3)} ${cx} ${cyBig})">${s}</g>`;
   }
   function scene(){
     const z=ZIKRS[Math.floor(count/N)%ZIKRS.length];
@@ -109,7 +109,9 @@
   function save(){lsSet("mt_tes",String(count));}
   function inc(){
     const was=count;count++;save();setNum();
-    try{navigator.vibrate&&navigator.vibrate(count%N===0?[40,30,40]:8)}catch(e){}
+    const st0=document.getElementById("beadStage");if(st0){st0.classList.remove("tp");void st0.offsetWidth;st0.classList.add("tp")}
+    const nm=document.getElementById("beadNum");if(nm){nm.classList.remove("pop");void nm.getBBox;nm.setAttribute("class","pop")}
+    try{navigator.vibrate&&navigator.vibrate(count%N===0?[40,30,40]:10)}catch(e){}
     if(typeof beep==="function"&&typeof sound!=="undefined"&&sound)try{beep()}catch(e){}
     if(was>0&&count%N===0){const st=document.getElementById("beadStage");if(st){st.classList.remove("cyc");void st.offsetWidth;st.classList.add("cyc")}}
   }
