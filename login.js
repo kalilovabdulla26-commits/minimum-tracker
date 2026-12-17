@@ -26,7 +26,16 @@ const avatar=n=>esc(String(n||"?").trim()[0]?.toUpperCase()||"?");
 function showLogin(o){
   Object.assign(L,{step:"nick",q:"",p:null,pin:"",pin1:"",err:"",busy:false,text:false},o||{});
   if(!box){box=document.createElement("div");box.id="login";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");document.body.appendChild(box)}
-  box.hidden=false;document.body.style.overflow="hidden";draw();
+  box.hidden=false;document.body.style.overflow="hidden";
+  if(!(o&&o.manual))autoPin();
+  draw();
+}
+// Эстелген ник болсо — түз PIN экранын ач (ник кайра терилбейт)
+function autoPin(){
+  if(L.step!=="nick"||L.q)return;
+  const id=ls.get("mt_last");if(!id)return;
+  const p=people.find(x=>x.id===id&&!hidden(x.id));
+  if(p)Object.assign(L,{step:"pin",p,pin:"",pin1:"",err:"",text:false});
 }
 function hideLogin(){if(box){box.hidden=true}document.body.style.overflow=""}
 window.showLogin=showLogin;
@@ -63,6 +72,7 @@ function draw(){
         ${L.text?"":`<div class="lg-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join("")}
           <button data-l="${reg?"text":"none"}" class="lg-sm">${reg?"abc":""}</button><button data-k="0">0</button><button data-l="del" class="lg-sm" aria-label="Өчүрүү">⌫</button></div>`}
         ${reg?'<p class="lg-hint">PIN\'ди унутсаңыз — жооптуу адамга айтыңыз, ал таблицадан тазалайт.</p>':""}
+        <button class="lg-switch" data-l="back" type="button">Бул мен эмесминби? Башка адам</button>
       </div>`;
   }
   box.innerHTML=`<div class="lg-in">${h}</div>`;
@@ -112,6 +122,7 @@ async function submit(pass){
   }
   registered.add(r.id);
   if(!people.some(x=>x.id===r.id)){const np={id:r.id,name:p.name,house:p.house};extraPeople.push(np);people.push(np)}
+  try{ls.set("mt_last",r.id)}catch(e){}
   setAuth({id:r.id,token:r.token});localSave();hideLogin();render();
   toast(`Ассалому алейкум, ${p.name}! 🤲`);buzz([30,40,30]);flush();
 }
@@ -127,7 +138,7 @@ document.addEventListener("click",e=>{
   else if(a==="text"){L.text=true;L.err="";draw()}
   else if(a==="back"){
     if(L.step==="pin"&&L.text){L.text=false;draw()}
-    else{Object.assign(L,{step:"nick",p:null,pin:"",pin1:"",err:"",text:false});draw()}
+    else{try{localStorage.removeItem("mt_last")}catch(e){}Object.assign(L,{step:"nick",q:"",p:null,pin:"",pin1:"",err:"",text:false});draw()}
   }
 });
 document.addEventListener("keydown",e=>{
@@ -149,7 +160,7 @@ openPeople=function(){
       <div class="themes">${THEMES.map(t=>`<button data-theme-id="${t.id}" class="${document.documentElement.dataset.theme===t.id?"on":""}"><i style="background:linear-gradient(135deg,${t.c[0]} 60%,${t.c[1]} 60%)"></i>${t.n}</button>`).join("")}</div>
       <button class="wbtn" id="logout" style="color:var(--bad)">🚪 Чыгуу (башка адам болуп кирүү)</button>`;
     $("sheet").querySelectorAll("[data-theme-id]").forEach(b=>b.onclick=()=>{setTheme(b.dataset.themeId);sheetRedraw&&sheetRedraw();render()});
-    $("logout").onclick=()=>{setAuth(null);closeSheet();render();showLogin()};
+    $("logout").onclick=()=>{try{localStorage.removeItem("mt_last")}catch(e){}setAuth(null);closeSheet();render();showLogin({manual:true})};
   });
 };
 openAuth=function(p){try{closeSheet()}catch(e){}showLogin();openPin(p)};
@@ -165,6 +176,6 @@ document.addEventListener("visibilitychange",()=>{
 /* жүктөлгөндө: кирбеген болсо — кирүү экраны */
 if(!auth)showLogin();
 const oldRefresh=refresh;
-refresh=async function(){await oldRefresh();if(box&&!box.hidden)draw()};
+refresh=async function(){await oldRefresh();if(box&&!box.hidden){if(L.step==="nick"&&!L.q){autoPin()}draw()}};
 
 })();
