@@ -740,7 +740,7 @@ $("tClose").onclick=()=>{twClose();closeTas()};
 $("tSound").onclick=()=>{sound=!sound;ls.set("mt_sound",sound?"1":"0");drawTas()};
 
 /* ---------------- events ---------------- */
-$("whoBtn").onclick=openPeople;
+$("whoBtn").onclick=()=>openPeople();
 document.addEventListener("click",e=>{
   const t=e.target;
   const d=t.closest("[data-d]");if(d){selDate=d.dataset.d;render();return}
