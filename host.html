@@ -84,7 +84,7 @@
 <form id="login"><h1>Алып баруучу</h1><input id="key" type="password" placeholder="Сырсөз" aria-label="Сырсөз" required><button>Кирүү</button><p id="err" role="alert"></p></form>
 <main id="m" hidden></main>
 <div id="bar" hidden><button id="next"></button><button id="editBtn">Суроолорду өзгөртүү</button><button id="reset">Кайра баштоо</button><button id="try">Обонду угуу</button><button id="mute"></button><input id="vol" type="range" min="0" max="1" step="0.05" aria-label="Үндүн деңгээли"></div>
-<section id="edit" hidden><h1>Суроолор</h1><p>Туура жооптун жанындагы тегеректи белгилеңиз.</p><div id="cards"></div><button id="addQ">+ Суроо</button> <button id="saveQ">Сактоо</button> <button id="cancelQ">Жабуу</button><p id="editErr" role="alert"></p></section>
+<section id="edit" hidden><h1>Суроолор</h1><p>Туура жооптун жанындагы тегеректи белгилеңиз.</p><div id="cards"></div><button id="addQ">+ Суроо</button> <button id="addTF">+ Ооба/Жок</button> <button id="saveQ">Сактоо</button> <button id="cancelQ">Жабуу</button><p id="editErr" role="alert"></p></section>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="/api.js"></script>
 <script src="/music.js"></script>
@@ -244,7 +244,8 @@ function card(d) {
   const c = el($('cards'), 'div', '', 'card');
   const q = el(c, 'input'); q.type = 'text'; q.maxLength = 300; q.placeholder = 'Суроо'; q.value = d.q; q.className = 'cq';
   const group = 'r' + Math.random();
-  for (let i = 0; i < 4; i++) {
+  const nOpt = d.tf ? 2 : 4;
+  for (let i = 0; i < nOpt; i++) {
     const r = el(c, 'div', '', 'row');
     const b = el(r, 'input'); b.type = 'radio'; b.name = group; b.checked = i === d.correct; b.setAttribute('aria-label', 'Туура жооп ' + (i + 1));
     const o = el(r, 'input'); o.type = 'text'; o.maxLength = 100; o.placeholder = 'Жооп ' + (i + 1); o.value = d.options[i] || ''; o.className = 'co';
@@ -264,6 +265,7 @@ $('editBtn').onclick = async () => {
   } catch { $('net').hidden = false; }
 };
 $('addQ').onclick = () => card({ q: '', options: [], correct: 0, secs: 20 });
+$('addTF').onclick = () => card({ q: '', options: ['Ооба', 'Жок'], correct: 0, secs: 20, tf: true });
 $('cancelQ').onclick = () => setEdit(false);
 $('saveQ').onclick = async () => {
   const items = [];
