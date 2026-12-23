@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;800&display=swap');
+:root{--felt:#f6ecd9;--ink:#2b1820;--red:#a8283a;--blue:#1f5c99;--gold:#8f5200;--green:#2c6a3b;--card:#fffaf0;--line:#dcc9a6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;font-family:'Golos Text',system-ui,sans-serif;background:var(--felt);color:var(--ink);text-align:center;transition:background .3s}
+body::before{content:'';flex:none;height:22px;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 22L11 6l11 16zM22 22L33 6l11 16z' fill='%23f6ecd9'/%3E%3Cpath d='M22 1l5 6-5 6-5-6zM0 1l5 6-5 6zM44 1l-5 6 5 6z' fill='%23e3a63a'/%3E%3C/svg%3E")}
+h1,.big,.ring text,.pts{font-family:'Unbounded','Golos Text',system-ui,sans-serif}
+h1{font-weight:800;line-height:1.2;margin:0;overflow-wrap:anywhere}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:4px solid #e3a63a;outline-offset:2px}
+.c0{background:var(--red)}.c1{background:var(--blue)}.c2{background:var(--gold)}.c3{background:var(--green)}
+.c0,.c1,.c2,.c3{color:#fff}
+.ltr{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:#fff;color:var(--ink);font-weight:700}
+.ring{flex:none}
+.ring svg{display:block;width:100%}
+.ring circle{fill:none;stroke-width:9}
+.ring .rb{stroke:var(--line)}
+.ring .rl{fill:none;stroke:var(--line);stroke-width:3}
+.ring .rc{fill:var(--felt);stroke:none}
+.ring .rp{stroke:var(--green);stroke-dasharray:1;transition:stroke-dashoffset .25s linear}
+.ring text{font-size:27px;font-weight:800;fill:var(--ink)}
+.ring.hurry .rp{stroke:var(--red)}.ring.hurry text{fill:var(--red)}
+#net{background:var(--red);color:#fff;padding:8px;font-weight:600}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

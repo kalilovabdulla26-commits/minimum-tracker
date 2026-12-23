@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a8283a">
+<title>Викторина</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+main,form{width:100%;max-width:520px;margin:0 auto;padding:16px;flex:1;display:flex;flex-direction:column}
+form{justify-content:center;gap:14px}
+form h1{font-size:34px;margin-bottom:8px}
+form input,form button{width:100%;padding:18px;font-size:20px;border-radius:14px}
+form input{background:var(--card);border:2px solid var(--line);color:var(--ink);text-align:center}
+form button{background:var(--red);color:#fff;font-weight:700}
+form button:disabled{opacity:.5}
+#err{color:var(--red);font-weight:600;min-height:1.4em;margin:0}
+.me{display:flex;justify-content:space-between;gap:12px;font-weight:600;padding-bottom:12px}
+.me span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me .pts{flex:none;font-size:15px}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;animation:rise .35s ease-out}
+.big{font-size:30px;font-weight:800;line-height:1.25}
+.sub{font-size:19px;line-height:1.4;overflow-wrap:anywhere}
+.place{font-size:64px}
+.rank{font-size:44px}
+.top{display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:16px}
+.top .ring{width:84px}
+.q{font-size:20px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.ask{flex:1;display:flex;flex-direction:column}
+.answers{flex:1;display:grid;gap:12px;grid-auto-rows:minmax(72px,1fr);max-height:480px}
+.ans{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border-radius:16px;font-size:19px;font-weight:700;text-align:left;box-shadow:0 5px 0 rgba(43,24,32,.28);overflow-wrap:anywhere;animation:rise .3s ease-out backwards}
+.ans:nth-child(2){animation-delay:.05s}.ans:nth-child(3){animation-delay:.1s}.ans:nth-child(4){animation-delay:.15s}
+.ans span:last-child{min-width:0}
+.ans:active{transform:translateY(4px);box-shadow:none}
+.ans:disabled{opacity:.4}
+.ans.pick{opacity:1;outline:4px solid var(--ink)}
+.mine{display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:16px;font-weight:700;font-size:19px;text-align:left;overflow-wrap:anywhere}
+body.right{background:var(--green);color:#fff}
+body.wrong{background:#4a2734;color:#fff}
+</style>
+</head>
+<body>
+<div id="net" role="status" hidden>Байланыш үзүлдү, кайра туташууда…</div>
+<form id="login" hidden>
+<h1>Викторина</h1>
+<input id="name" maxlength="20" placeholder="Атыңыз" aria-label="Атыңыз" autocomplete="off" required>
+<button id="enter">Кирүү</button>
+<p id="err" role="alert"></p>
+</form>
+<main id="game" hidden></main>
+<script src="/api.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let id = '';
+try { id = localStorage.getItem('quiz_id') || ''; } catch {}
+let sig = '', timers = [], loop = 0, seen = '';
+function save(v) { id = v; try { localStorage.setItem('quiz_id', v); } catch {} }
+function clear() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; }
+function login() { loop++; clear(); sig = ''; document.body.className = ''; $('game').hidden = true; $('login').hidden = false; }
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  $('enter').disabled = true; $('err').textContent = '';
+  try {
+    const r = await rpc('quiz_join', { p_name: $('name').value });
+    if (r.error) $('err').textContent = r.error;
+    else { save(r.id); start(); }
+  } catch { $('err').textContent = 'Байланыш жок, кайра аракет кылыңыз'; }
+  $('enter').disabled = false;
+};
+
+function start() { $('login').hidden = true; $('game').hidden = false; poll(++loop); }
+async function poll(my) {
+  try {
+    const s = await rpc('quiz_state', { p_id: id });
+    if (my !== loop) return;
+    $('net').hidden = true;
+    if (s.gone) { save(''); login(); return; }
+    show(s);
+  } catch { if (my !== loop) return; $('net').hidden = false; }
+  setTimeout(() => { if (my === loop) poll(my); }, 1500 + Math.random() * 500);
+}
+
+function show(s) {
+  const now = JSON.stringify([s.phase, s.n, s.answer, s.score, s.phase === 'question' ? 0 : s.rank]);
+  if (now === sig) return;
+  sig = now;
+  if (s.phase !== 'final') seen = s.phase;
+  clear();
+  const g = $('game');
+  g.replaceChildren();
+  document.body.className = s.phase === 'reveal' ? (s.right ? 'right' : 'wrong') : '';
+  const me = el(g, 'div', '', 'me');
+  el(me, 'span', s.name);
+  el(me, 'span', s.score + ' упай', 'pts');
+  if (s.phase === 'question' && s.answer === null) {
+    const box = el(g, 'div', '', 'ask');
+    const end = Date.now() + s.left;
+    if (s.opens > 0) {
+      const m = el(box, 'div', '', 'mid');
+      el(m, 'div', (s.n + 1) + '-суроо', 'big');
+      el(m, 'div', 'Даярдан!', 'sub');
+      timers.push(setTimeout(() => ask(box, s, end), s.opens));
+    } else ask(box, s, end);
+    return;
+  }
+  const m = el(g, 'div', '', 'mid');
+  if (s.phase === 'lobby') { el(m, 'div', 'Кош келиңиз!', 'big'); el(m, 'div', 'Оюн жакында башталат. Чоң экранды караңыз.', 'sub'); }
+  if (s.phase === 'question') {
+    el(m, 'div', 'Жооп кабыл алынды', 'big');
+    const a = el(m, 'div', '', 'mine c' + s.answer);
+    el(a, 'span', LETTERS[s.answer], 'ltr'); el(a, 'span', s.options[s.answer]);
+  }
+  if (s.phase === 'reveal') {
+    el(m, 'div', s.answer === null ? 'Жооп берилген жок' : s.right ? 'Туура!' : 'Туура эмес', 'big');
+    if (s.right) el(m, 'div', '+' + s.gain, 'big place');
+    else el(m, 'div', 'Туура жооп: ' + s.correctText, 'sub');
+    el(m, 'div', s.n + 1 < s.total ? 'Азыркы орун: ' + s.rank : 'Жыйынтык чоң экранда чыгат', 'sub');
+  }
+  if (s.phase === 'final' && seen) {
+    el(m, 'div', 'Оюн бүттү!', 'big');
+    el(m, 'div', 'Чоң экранды караңыз. Упайыңыз жана ордуңуз азыр чыгат.', 'sub');
+    timers.push(setTimeout(() => { seen = ''; sig = ''; show(s); }, 15000));
+  } else if (s.phase === 'final') { el(m, 'div', 'Оюн бүттү!', 'big'); el(m, 'div', 'Сиздин жыйынтык:', 'sub'); el(m, 'div', s.rank + '-орун', 'big rank'); el(m, 'div', s.score + ' упай', 'big'); }
+}
+
+function ask(box, s, end) {
+  box.replaceChildren();
+  const from = Date.now();
+  const top = el(box, 'div', '', 'top');
+  const set = ring(top);
+  el(top, 'div', s.q, 'q');
+  const draw = () => { const l = Math.max(0, end - Date.now()); set(Math.ceil(l / 1000), l / (end - from)); };
+  draw();
+  timers.push(setInterval(draw, 250));
+  const list = el(box, 'div', '', 'answers');
+  const btns = s.options.map((o, i) => {
+    const b = el(list, 'button', '', 'ans c' + i);
+    el(b, 'span', LETTERS[i], 'ltr'); el(b, 'span', o);
+    b.onclick = async () => {
+      btns.forEach(x => { x.disabled = true; });
+      b.classList.add('pick');
+      if (navigator.vibrate) navigator.vibrate(30);
+      try {
+        const r = await rpc('quiz_answer', { p_id: id, p_n: s.n, p_i: i });
+        if (r.ok) show({ ...s, answer: i });
+      } catch { btns.forEach(x => { x.disabled = false; }); b.classList.remove('pick'); $('net').hidden = false; }
+    };
+    return b;
+  });
+}
+if (id) start(); else login();
+</script>
+</body>
+</html>

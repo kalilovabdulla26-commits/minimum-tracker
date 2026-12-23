@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Алып баруучу</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+#login{margin:auto;display:grid;gap:14px;width:min(360px,90vw)}
+#login input,#login button{padding:16px;font-size:20px;border-radius:14px}
+#login input{border:2px solid var(--line);background:var(--card);text-align:center}
+#login button,#next{background:var(--red);color:#fff;font-weight:700}
+#err,#editErr{color:var(--red);font-weight:600}
+#m{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.6vh,30px);width:100%;max-width:1500px;margin:0 auto;padding:clamp(12px,2.4vh,28px) clamp(16px,3vw,48px)}
+#m h1{font-size:clamp(24px,3.3vw,54px)}
+.info{font-size:clamp(17px,1.8vw,28px);font-weight:600}
+.lobby{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,64px);align-items:center;text-align:left}
+.lobby img{display:block;width:min(46vh,34vw);border-radius:20px;border:3px solid var(--ink);image-rendering:pixelated}
+.lobby .info{margin-top:14px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-height:34vh;overflow:auto}
+.names span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:16px;font-weight:600}
+.head{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.head .ring{width:clamp(110px,20vh,200px)}
+.head h1{flex:1}
+.side{flex:none;width:clamp(110px,20vh,200px)}
+.side b{display:block;font-size:clamp(26px,3.4vw,48px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,20px)}
+.opt{display:flex;align-items:center;gap:18px;min-height:clamp(76px,15vh,150px);padding:12px 24px;border-radius:20px;font-size:clamp(18px,2.2vw,36px);font-weight:700;text-align:left;animation:rise .35s ease-out backwards}
+.opt:nth-child(2){animation-delay:.08s}.opt:nth-child(3){animation-delay:.16s}.opt:nth-child(4){animation-delay:.24s}
+.opt span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.done .opt{min-height:clamp(60px,10vh,100px);animation:none}
+.dim{opacity:.32}
+.ready .opt{visibility:hidden}
+.lead{display:grid;gap:8px;width:min(820px,100%);margin:0 auto;padding:0;list-style:none}
+.lead li{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(4px,.9vh,10px) 18px;font-size:clamp(16px,1.6vw,24px);font-weight:600;text-align:left}
+.lead li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.two{grid-template-columns:1fr 1fr;width:100%}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px}
+.podium div{width:min(28vw,300px);border-radius:18px 18px 0 0;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:clamp(16px,1.8vw,26px);overflow-wrap:anywhere;animation:rise .5s ease-out backwards}
+.podium b{font-family:'Unbounded',sans-serif;font-size:1.7em}
+.podium div{animation-delay:0s!important}.podium .wait,.lead.wait{visibility:hidden;animation:none!important}
+.p1{height:34vh;background:var(--gold);animation-delay:.6s!important}.p2{height:27vh;background:var(--blue);animation-delay:.3s!important}.p3{height:22vh;background:var(--green)}
+#bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:10px 24px 16px}
+#bar button,#edit button{padding:12px 22px;font-size:18px;font-weight:600;border-radius:12px;background:var(--card);border:2px solid var(--line);color:var(--ink)}
+#bar #next{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;padding:12px 34px}
+#bar button:disabled{opacity:.5}
+#vol{width:110px;accent-color:var(--red)}
+#edit{width:100%;max-width:760px;margin:0 auto;padding:20px;text-align:left}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card input[type=text],.card input[type=number]{padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.card input[type=text]{width:100%}
+.row{display:flex;gap:10px;align-items:center;margin-top:8px}
+.row input[type=radio]{width:24px;height:24px;flex:none;accent-color:var(--green)}
+.card button{margin-top:10px}
+@media(max-width:700px){.lobby{grid-template-columns:1fr;text-align:center}.lobby img{width:70vw;margin:0 auto}.names{justify-content:center}.head{flex-wrap:wrap;justify-content:center}.head h1{order:3;flex-basis:100%}.two{grid-template-columns:1fr}.opt{padding:10px;gap:8px}}
+</style>
+</head>
+<body>
+<div id="net" role="status" hidden>Байланыш үзүлдү, кайра туташууда…</div>
+<form id="login"><h1>Алып баруучу</h1><input id="key" type="password" placeholder="Сырсөз" aria-label="Сырсөз" required><button>Кирүү</button><p id="err" role="alert"></p></form>
+<main id="m" hidden></main>
+<div id="bar" hidden><button id="next"></button><button id="editBtn">Суроолорду өзгөртүү</button><button id="reset">Кайра баштоо</button><button id="try">Обонду угуу</button><button id="mute"></button><input id="vol" type="range" min="0" max="1" step="0.05" aria-label="Үндүн деңгээли"></div>
+<section id="edit" hidden><h1>Суроолор</h1><p>Туура жооптун жанындагы тегеректи белгилеңиз.</p><div id="cards"></div><button id="addQ">+ Суроо</button> <button id="saveQ">Сактоо</button> <button id="cancelQ">Жабуу</button><p id="editErr" role="alert"></p></section>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="/api.js"></script>
+<script src="/music.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let key = '', s = null, sig = '', tick, editing = false, on = false, last = '', ceremony = false, shows = [];
+try { key = sessionStorage.getItem('quiz_key') || ''; } catch {}
+
+function soundUi() { $('mute').textContent = Music.muted ? '🔇 Үн өчүк' : '🔊 Үн күйүк'; $('vol').value = Music.volume; $('try').textContent = Music.playing ? 'Обонду токтотуу' : 'Обонду угуу'; }
+soundUi();
+addEventListener('pointerdown', () => Music.init());
+addEventListener('keydown', () => Music.init());
+$('mute').onclick = () => { Music.setMuted(!Music.muted); soundUi(); };
+$('vol').oninput = () => { Music.setVolume(Number($('vol').value)); soundUi(); };
+$('try').onclick = () => { if (Music.playing) Music.stop(); else Music.start('lobby', 0); soundUi(); };
+
+async function enter(k) {
+  try {
+    s = await rpc('quiz_host_state', { p_key: k });
+    key = k;
+    try { sessionStorage.setItem('quiz_key', k); } catch {}
+    $('login').hidden = true; $('m').hidden = false; $('bar').hidden = false;
+    render();
+    if (!on) { on = true; setTimeout(poll, 1000); }
+  } catch (e) { $('err').textContent = e.message === 'bad_key' ? 'Сырсөз туура эмес' : 'Байланыш жок'; }
+}
+$('login').onsubmit = e => { e.preventDefault(); enter($('key').value.trim()); };
+if (key) enter(key);
+
+async function refresh() {
+  try { s = await rpc('quiz_host_state', { p_key: key }); $('net').hidden = true; if (!editing) render(); }
+  catch { $('net').hidden = false; }
+}
+async function poll() { await refresh(); setTimeout(poll, 1000); }
+
+$('next').onclick = async () => {
+  $('next').disabled = true;
+  try { await rpc('quiz_host_next', { p_key: key, p_phase: s.phase, p_n: s.n }); } catch { $('net').hidden = false; }
+  await refresh();
+  $('next').disabled = false;
+};
+$('reset').onclick = async () => {
+  if (!confirm('Бардык упайлар өчөт. Кайра баштайлыбы?')) return;
+  try { await rpc('quiz_host_reset', { p_key: key }); } catch { $('net').hidden = false; }
+  refresh();
+};
+
+function sound() {
+  const now = s.phase + s.n;
+  if (now === last) return;
+  const first = last === '';
+  last = now;
+  if (s.phase === 'question') Music.start('think', s.opens);
+  else if (s.phase === 'lobby') Music.start('lobby', 0);
+  else if (!first) {
+    Music.stop();
+    if (s.phase === 'reveal') Music.play('chime');
+    ceremony = s.phase === 'final';
+  }
+  soundUi();
+}
+
+function leaders(parent, list, from, cls) {
+  const ol = el(parent, 'ol', undefined, 'lead' + (cls || ''));
+  list.forEach((p, i) => { const li = el(ol, 'li'); el(li, 'span', String(from + i)); el(li, 'span', p.name); el(li, 'span', String(p.score), 'pts'); });
+}
+
+function render() {
+  sound();
+  $('next').hidden = s.phase === 'final';
+  $('editBtn').hidden = $('try').hidden = s.phase !== 'lobby';
+  $('next').textContent = { lobby: 'Баштоо', question: 'Жоопту көрсөтүү', reveal: s.n + 1 < s.total ? 'Кийинки суроо' : 'Жеңүүчүлөр' }[s.phase] || '';
+  const now = JSON.stringify([s.phase, s.n, s.phase === 'lobby' ? s.names : 0]);
+  const live = $('live');
+  if (now === sig) { if (live) live.textContent = s.answered + ' / ' + s.online; return; }
+  sig = now;
+  clearInterval(tick);
+  shows.forEach(clearTimeout); shows = [];
+  const m = $('m');
+  m.replaceChildren();
+  if (s.phase === 'lobby') {
+    const box = el(m, 'div', '', 'lobby');
+    if (window.qrcode) {
+      const q = qrcode(0, 'M'); q.addData(location.origin); q.make();
+      const img = el(box, 'img'); img.alt = 'QR-код'; img.src = q.createDataURL(10, 20);
+    }
+    const r = el(box, 'div');
+    el(r, 'h1', 'QR-кодду сканерлеп, оюнга кириңиз');
+    el(r, 'div', location.host, 'info');
+    el(r, 'div', 'Катышуучулар: ' + s.online, 'info');
+    const names = el(r, 'div', '', 'names');
+    s.names.forEach(n => el(names, 'span', n));
+  }
+  if (s.phase === 'question' || s.phase === 'reveal') {
+    const done = s.phase === 'reveal';
+    const head = el(m, 'div', '', 'head');
+    let set;
+    if (!done) set = ring(head);
+    el(head, 'h1', s.q);
+    const side = el(head, 'div', '', 'side info');
+    el(side, 'span', (s.n + 1) + '-суроо / ' + s.total);
+    if (!done) { el(side, 'b', s.answered + ' / ' + s.online).id = 'live'; el(side, 'span', 'жооп берди'); }
+    const g = el(m, 'div', '', 'grid' + (done ? ' done' : ''));
+    const fill = () => {
+      g.replaceChildren();
+      s.options.forEach((o, i) => {
+        const d = el(g, 'div', '', 'opt c' + i + (done && i !== s.correct ? ' dim' : ''));
+        el(d, 'span', LETTERS[i], 'ltr'); el(d, 'span', o);
+        if (done) el(d, 'span', String(s.counts[i]), 'pts');
+      });
+    };
+    fill();
+    if (done && s.n + 1 < s.total) leaders(m, s.top.slice(0, 5), 1);
+    else if (done) el(m, 'div', 'Суроолор бүттү. Эми жеңүүчүлөрдү билебиз!', 'info');
+    else {
+      const start = Date.now(), opens = start + s.opens, end = start + s.left;
+      let wait = s.opens > 0;
+      g.classList.toggle('ready', wait);
+      const draw = () => {
+        const n = Date.now();
+        if (n < opens) { set(Math.ceil((opens - n) / 1000), 1); return; }
+        if (wait) { wait = false; g.classList.remove('ready'); fill(); }
+        const l = Math.max(0, end - n);
+        set(Math.ceil(l / 1000), l / (end - opens));
+      };
+      draw(); tick = setInterval(draw, 200);
+    }
+  }
+  if (s.phase === 'final') {
+    el(m, 'h1', 'Жеңүүчүлөр');
+    const pod = el(m, 'div', '', 'podium'), slots = [];
+    [1, 0, 2].forEach(i => { const p = s.top[i]; if (!p) return; const d = el(pod, 'div', '', 'p' + (i + 1)); el(d, 'b', String(i + 1)); el(d, 'span', p.name); el(d, 'span', p.score + ' упай'); slots[i] = d; });
+    if (s.top.length > 3) leaders(m, s.top.slice(3), 4, ' two');
+    if (ceremony) {
+      ceremony = false;
+      const title = m.querySelector('h1'), rest = m.querySelector('.lead');
+      const later = (ms, fn) => shows.push(setTimeout(fn, ms));
+      slots.forEach(d => d.classList.add('wait'));
+      if (rest) rest.classList.add('wait');
+      title.textContent = 'Оюн бүттү!';
+      let t = 1500;
+      [2, 1, 0].forEach(i => {
+        if (!slots[i]) return;
+        later(t, () => { title.textContent = (i + 1) + '-орун…'; Music.play('roll'); });
+        later(t + 1800, () => { title.textContent = (i + 1) + '-орун: ' + s.top[i].name; slots[i].classList.remove('wait'); Music.play(i === 0 ? 'win' : 'tada'); });
+        t += 4500;
+      });
+      later(t, () => { title.textContent = 'Жеңүүчүлөр'; if (rest) rest.classList.remove('wait'); });
+    }
+  }
+}
+
+function card(d) {
+  const c = el($('cards'), 'div', '', 'card');
+  const q = el(c, 'input'); q.type = 'text'; q.maxLength = 300; q.placeholder = 'Суроо'; q.value = d.q; q.className = 'cq';
+  const group = 'r' + Math.random();
+  for (let i = 0; i < 4; i++) {
+    const r = el(c, 'div', '', 'row');
+    const b = el(r, 'input'); b.type = 'radio'; b.name = group; b.checked = i === d.correct; b.setAttribute('aria-label', 'Туура жооп ' + (i + 1));
+    const o = el(r, 'input'); o.type = 'text'; o.maxLength = 100; o.placeholder = 'Жооп ' + (i + 1); o.value = d.options[i] || ''; o.className = 'co';
+  }
+  const r = el(c, 'div', '', 'row');
+  el(r, 'span', 'Убакыт (секунд):');
+  const t = el(r, 'input'); t.type = 'number'; t.min = 5; t.max = 120; t.value = d.secs; t.className = 'ct';
+  el(c, 'button', 'Өчүрүү').onclick = () => c.remove();
+}
+function setEdit(v) { editing = v; $('edit').hidden = !v; $('m').hidden = v; $('bar').hidden = v; if (!v) { sig = ''; render(); } }
+$('editBtn').onclick = async () => {
+  try {
+    const list = await rpc('quiz_host_questions', { p_key: key });
+    Music.stop(); soundUi();
+    $('cards').replaceChildren(); $('editErr').textContent = '';
+    list.forEach(card); setEdit(true);
+  } catch { $('net').hidden = false; }
+};
+$('addQ').onclick = () => card({ q: '', options: [], correct: 0, secs: 20 });
+$('cancelQ').onclick = () => setEdit(false);
+$('saveQ').onclick = async () => {
+  const items = [];
+  const cards = [...document.querySelectorAll('.card')];
+  for (let k = 0; k < cards.length; k++) {
+    const c = cards[k], fail = t => { $('editErr').textContent = (k + 1) + '-суроо: ' + t; };
+    const q = c.querySelector('.cq').value.trim();
+    const all = [...c.querySelectorAll('.co')].map(x => x.value.trim());
+    const pick = [...c.querySelectorAll('[type=radio]')].findIndex(x => x.checked);
+    const secs = Number(c.querySelector('.ct').value);
+    const options = all.filter(Boolean);
+    if (!q) return fail('суроону жазыңыз');
+    if (options.length < 2) return fail('кеминде 2 жооп керек');
+    if (pick < 0 || !all[pick]) return fail('туура жоопту белгилеңиз');
+    if (!Number.isInteger(secs) || secs < 5 || secs > 120) return fail('убакыт 5–120 секунд');
+    items.push({ q, options, correct: all.slice(0, pick).filter(Boolean).length, secs });
+  }
+  if (!items.length) { $('editErr').textContent = 'Кеминде 1 суроо керек'; return; }
+  try { await rpc('quiz_host_save', { p_key: key, p_items: items }); await refresh(); setEdit(false); }
+  catch { $('editErr').textContent = 'Сакталган жок, кайра аракет кылыңыз'; }
+};
+</script>
+</body>
+</html>
