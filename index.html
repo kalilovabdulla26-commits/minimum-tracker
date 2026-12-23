@@ -109,7 +109,7 @@ async function poll(my) {
     if (s.gone) { save(''); login(); return; }
     show(s);
   } catch { if (my !== loop) return; $('net').hidden = false; }
-  setTimeout(() => { if (my === loop) poll(my); }, 1500 + Math.random() * 500);
+  setTimeout(() => { if (my === loop) poll(my); }, 2200 + Math.random() * 800);
 }
 
 function show(s) {
