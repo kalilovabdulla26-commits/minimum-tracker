@@ -22,7 +22,7 @@ function el(parent, tag, text, cls) {
   parent.append(e);
   return e;
 }
-const LETTERS = ['А', 'Б', 'В', 'Г'];
+const LETTERS = ['▲', '◆', '●', '■'];
 // Таймер түндүк түрүндө
 function ring(parent) {
   const w = el(parent, 'div', '', 'ring');
