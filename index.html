@@ -16,6 +16,11 @@ form input{background:#fff;border:0;color:var(--ink);text-align:center}
 form button{background:#fff;color:var(--p1)}
 form button:disabled{opacity:.5}
 #err{color:#ffd54a;font-weight:700;min-height:1.4em;margin:0}
+.avlbl{font-size:16px;font-weight:700;opacity:.9;margin:2px 0 -4px}
+.avs{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:8px}
+.avs button{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.14);font-size:26px;display:grid;place-items:center;padding:0;line-height:1}
+.avs button.on{background:#fff;outline:3px solid #ffd54a;transform:scale(1.06)}
+.me .av{font-size:1.1em}
 
 .me{display:flex;justify-content:space-between;gap:12px;font-weight:800;padding:10px 14px;background:rgba(255,255,255,.12);border-radius:14px;margin-bottom:14px}
 .me span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -52,6 +57,8 @@ body.wrong{background:linear-gradient(160deg,#e8415c,#b01228) fixed;color:#fff}
 <div class="card">
 <h1>Викторина</h1>
 <input id="name" maxlength="20" placeholder="Атыңыз" aria-label="Атыңыз" autocomplete="off" required>
+<div class="avlbl">Иконкаңызды тандаңыз</div>
+<div class="avs" id="avs"></div>
 <button id="enter">Кирүү</button>
 <p id="err" role="alert"></p>
 </div>
@@ -63,16 +70,30 @@ body.wrong{background:linear-gradient(160deg,#e8415c,#b01228) fixed;color:#fff}
 const $ = id => document.getElementById(id);
 let id = '';
 try { id = localStorage.getItem('quiz_id') || ''; } catch {}
+const AVATARS = ['🦊','🐱','🐶','🐼','🦁','🐵','🐸','🐯','🐨','🦄','🐧','🐙','🦉','🐢','🐝','🐬','🐰','🐻'];
+let curAv = '';
+try { curAv = localStorage.getItem('quiz_av') || ''; } catch {}
+if (!AVATARS.includes(curAv)) curAv = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+function buildAvatars() {
+  const box = $('avs'); if (!box) return;
+  box.replaceChildren();
+  AVATARS.forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = a; b.className = a === curAv ? 'on' : '';
+    b.onclick = () => { curAv = a; try { localStorage.setItem('quiz_av', a); } catch {} buildAvatars(); };
+    box.append(b);
+  });
+}
 let sig = '', timers = [], loop = 0, seen = '';
 function save(v) { id = v; try { localStorage.setItem('quiz_id', v); } catch {} }
 function clear() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; }
-function login() { loop++; clear(); sig = ''; document.body.className = ''; $('game').hidden = true; $('login').hidden = false; }
+function login() { loop++; clear(); sig = ''; document.body.className = ''; $('game').hidden = true; $('login').hidden = false; buildAvatars(); }
 
 $('login').onsubmit = async e => {
   e.preventDefault();
   $('enter').disabled = true; $('err').textContent = '';
   try {
-    const r = await rpc('quiz_join', { p_name: $('name').value });
+    const r = await rpc('quiz_join', { p_name: $('name').value, p_avatar: curAv });
     if (r.error) $('err').textContent = r.error;
     else { save(r.id); start(); }
   } catch { $('err').textContent = 'Байланыш жок, кайра аракет кылыңыз'; }
@@ -101,7 +122,7 @@ function show(s) {
   g.replaceChildren();
   document.body.className = s.phase === 'reveal' ? (s.right ? 'right' : 'wrong') : '';
   const me = el(g, 'div', '', 'me');
-  el(me, 'span', s.name);
+  el(me, 'span', (s.avatar ? s.avatar + ' ' : '') + s.name);
   el(me, 'span', s.score + ' упай', 'pts');
   if (s.phase === 'question' && s.answer === null) {
     const box = el(g, 'div', '', 'ask');

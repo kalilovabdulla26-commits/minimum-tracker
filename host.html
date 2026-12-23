@@ -49,6 +49,8 @@
 .lead li{display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);border-radius:12px;padding:clamp(5px,1vh,11px) 20px;font-size:clamp(16px,1.6vw,24px);font-weight:800;text-align:left;animation:rise .4s ease-out backwards}
 .lead li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lead li span:first-child{flex:none;width:1.6em;height:1.6em;display:grid;place-items:center;background:var(--p1);color:#fff;border-radius:50%;font-size:.85em}
+.lead li .av{flex:none;font-size:1.3em;width:auto;height:auto;background:none;border-radius:0}
+.podium .pav{font-size:2.2em;line-height:1}
 .two{grid-template-columns:1fr 1fr;width:100%}
 
 /* Подиум */
@@ -150,7 +152,7 @@ function sound() {
 
 function leaders(parent, list, from, cls) {
   const ol = el(parent, 'ol', undefined, 'lead' + (cls || ''));
-  list.forEach((p, i) => { const li = el(ol, 'li'); el(li, 'span', String(from + i)); el(li, 'span', p.name); el(li, 'span', String(p.score), 'pts'); });
+  list.forEach((p, i) => { const li = el(ol, 'li'); el(li, 'span', String(from + i)); el(li, 'span', p.avatar || '', 'av'); el(li, 'span', p.name); el(li, 'span', String(p.score), 'pts'); });
 }
 
 function render() {
@@ -179,7 +181,7 @@ function render() {
     el(r, 'div', '', 'info');
     el(r, 'div', 'Катышуучулар: ' + s.online, 'info');
     const names = el(r, 'div', '', 'names');
-    s.names.forEach(n => el(names, 'span', n));
+    s.names.forEach(n => el(names, 'span', (n.avatar ? n.avatar + ' ' : '') + n.name));
   }
   if (s.phase === 'question' || s.phase === 'reveal') {
     const done = s.phase === 'reveal';
@@ -219,7 +221,7 @@ function render() {
   if (s.phase === 'final') {
     el(m, 'h1', 'Жеңүүчүлөр');
     const pod = el(m, 'div', '', 'podium'), slots = [];
-    [1, 0, 2].forEach(i => { const p = s.top[i]; if (!p) return; const d = el(pod, 'div', '', 'p' + (i + 1)); el(d, 'b', String(i + 1)); el(d, 'span', p.name, 'pn'); el(d, 'span', p.score + ' упай', 'ps'); slots[i] = d; });
+    [1, 0, 2].forEach(i => { const p = s.top[i]; if (!p) return; const d = el(pod, 'div', '', 'p' + (i + 1)); el(d, 'b', String(i + 1)); el(d, 'span', p.avatar || '', 'pav'); el(d, 'span', p.name, 'pn'); el(d, 'span', p.score + ' упай', 'ps'); slots[i] = d; });
     if (s.top.length > 3) leaders(m, s.top.slice(3), 4, ' two');
     if (ceremony) {
       ceremony = false;
